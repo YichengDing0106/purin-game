@@ -1,0 +1,3174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="布丁狗的甜蜜衣橱" />
+  <meta name="theme-color" content="#fff9ec" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>布丁狗的甜蜜衣橱</title>
+  <style>
+    :root {
+      --cream-bg: #fff9ec;
+      --cream-soft: #fff3d6;
+      --milk-tea: #f4e3c1;
+      --warm-border: #e3c295;
+      --ink: #6b4423;
+      --ink-deep: #4e2f16;
+      --ink-soft: #8a5e3b;
+      --pudding: #fce588;
+      --pudding-deep: #f4c14e;
+      --pink: #f8a8bc;
+      --pink-deep: #e26d8a;
+      --r-bg: #e8f3ff;
+      --sr-bg: #f5e9ff;
+      --ssr-bg: #fff3c7;
+      --shadow-card: 0 4px 12px rgba(107, 68, 35, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: -webkit-fill-available;
+      background: radial-gradient(circle at top, #fffdf7 0%, #f3e2c3 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", sans-serif;
+      color: var(--ink);
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      min-height: -webkit-fill-available;
+      margin: 0 auto;
+      background: var(--cream-bg);
+      background-image: radial-gradient(rgba(107, 68, 35, 0.035) 1px, transparent 0);
+      background-size: 16px 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 36px rgba(107, 68, 35, 0.18);
+    }
+
+    #boot-error-banner {
+      display: none;
+      background: #ffe5ea;
+      color: #a11c3b;
+      border-bottom: 2px solid #e26d8a;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      z-index: 220;
+    }
+
+    /* ================= TOP HEADER ================= */
+    .top-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+      background: linear-gradient(180deg, #fffdf8 0%, #fff0d1 100%);
+      border-bottom: 2.5px solid var(--warm-border);
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 8px 3px 6px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 0 2px 0 rgba(107, 68, 35, 0.14);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .hud-pill:active { transform: scale(0.95); }
+    .hud-pill.level-pill {
+      background: linear-gradient(180deg, #fff5c8, #ffe08a);
+      max-width: 146px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      background: #fffdf7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(107, 68, 35, 0.14);
+      position: relative;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .asset-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: #ffb74d;
+    }
+    .asset-dot.ready { background: #52c41a; }
+
+    /* ================= MAIN VIEW & BOTTOM NAV ================= */
+    .main-view {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-pane {
+      display: none;
+      min-height: 100%;
+      flex-direction: column;
+    }
+    .tab-pane.active { display: flex; }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: linear-gradient(180deg, #fffdf8 0%, #f6e6c8 100%);
+      border-top: 2.5px solid var(--warm-border);
+      padding: 4px 4px calc(5px + env(safe-area-inset-bottom));
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 4px 2px;
+      border: 2px solid transparent;
+      background: transparent;
+      border-radius: 13px;
+      color: var(--ink-soft);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn .nav-ico { font-size: 17px; line-height: 1.2; transition: transform 0.15s ease; }
+    .nav-btn.active {
+      background: #ffefa8;
+      border-color: var(--ink);
+      color: var(--ink);
+      box-shadow: 0 2px 0 rgba(107, 68, 35, 0.2);
+    }
+    .nav-btn.active .nav-ico { transform: translateY(-1px) scale(1.08); }
+
+    /* ================= TAB 1: PLAY ================= */
+    .play-wrap {
+      display: flex;
+      flex-direction: column;
+      padding: 5px 8px 8px;
+      gap: 6px;
+      min-height: 100%;
+      justify-content: space-between;
+    }
+
+    .room-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(190px, 31dvh, 248px);
+      border-radius: 20px;
+      border: 2.5px solid var(--ink);
+      overflow: hidden;
+      background: #fff1d3;
+      box-shadow: var(--shadow-card);
+      flex-shrink: 0;
+    }
+    .room-stage.large {
+      height: clamp(205px, 31dvh, 252px);
+      margin: 8px 10px 4px;
+      width: auto;
+    }
+
+    .room-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .room-bg-layer img,
+    .room-bg-layer svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: bottom center;
+      display: block;
+    }
+
+    .room-snow-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .fx-snow {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(0) translateX(0); opacity: 0.9; }
+      50% { transform: translateY(130px) translateX(10px); opacity: 0.85; }
+      100% { transform: translateY(270px) translateX(-8px); opacity: 0; }
+    }
+
+    .stage-top-pills {
+      position: absolute;
+      top: 7px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 8;
+      pointer-events: none;
+    }
+    .stage-pill {
+      pointer-events: auto;
+      background: rgba(255, 250, 232, 0.95);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 0 2px 0 rgba(107, 68, 35, 0.16);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 64%;
+    }
+    .stage-pill.gold {
+      background: linear-gradient(90deg, #ffe699, #fff5cc);
+      color: #8a3d00;
+      max-width: 48%;
+    }
+
+    .speech-bubble {
+      position: absolute;
+      top: 34px;
+      left: 10px;
+      max-width: 146px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--ink);
+      border-radius: 13px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--ink);
+      z-index: 7;
+      box-shadow: 0 3px 0 rgba(107, 68, 35, 0.12);
+    }
+
+    .room-chars {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .purin-holder {
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      transform: translateX(-48%);
+      width: 156px;
+      height: 156px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .room-stage.large .purin-holder {
+      width: 178px;
+      height: 178px;
+      bottom: 6px;
+    }
+
+    .muffin-holder {
+      position: absolute;
+      left: 7%;
+      bottom: 10px;
+      width: 62px;
+      height: 62px;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .room-stage.large .muffin-holder {
+      left: 10%;
+      width: 72px;
+      height: 72px;
+    }
+
+    .char-actor {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-origin: center bottom;
+      animation: purinIdle 2.9s ease-in-out infinite;
+    }
+    .char-actor.happy-bounce {
+      animation: purinBounce 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .muffin-actor {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-origin: center bottom;
+      animation: muffinIdle 3.3s ease-in-out infinite;
+    }
+    .muffin-actor.cheer {
+      animation: purinBounce 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes purinIdle {
+      0%, 100% { transform: scale(1, 1) translateY(0); }
+      50% { transform: scale(1.018, 0.982) translateY(1px); }
+    }
+    @keyframes muffinIdle {
+      0%, 82%, 100% { transform: translateY(0) scale(1); }
+      90% { transform: translateY(-6px) scale(1.04, 0.96); }
+    }
+    @keyframes purinBounce {
+      0% { transform: scale(1, 1) translateY(0); }
+      25% { transform: scale(1.09, 0.89) translateY(3px); }
+      55% { transform: scale(0.94, 1.08) translateY(-14px); }
+      80% { transform: scale(1.04, 0.96) translateY(1px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+
+    .char-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 4px 5px rgba(107, 68, 35, 0.16));
+    }
+
+    .ambient-fx {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .fx-steam {
+      position: absolute;
+      right: 16%;
+      top: 34%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      filter: blur(2px);
+      animation: steamRise 2.2s ease-out infinite;
+    }
+    .fx-steam.s2 { right: 22%; top: 38%; animation-delay: 0.9s; }
+    @keyframes steamRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      35% { opacity: 0.85; }
+      100% { transform: translateY(-24px) scale(1.4); opacity: 0; }
+    }
+    .fx-star {
+      position: absolute;
+      font-size: 15px;
+      animation: starTwinkle 1.8s ease-in-out infinite;
+    }
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(0.65) rotate(0deg); opacity: 0.4; }
+      50% { transform: scale(1.22) rotate(16deg); opacity: 1; }
+    }
+    .tap-pop {
+      position: absolute;
+      left: 50%;
+      top: 18%;
+      font-size: 18px;
+      pointer-events: none;
+      z-index: 60;
+      animation: tapPopFloat 0.75s ease-out forwards;
+    }
+    @keyframes tapPopFloat {
+      0% { transform: translate(-50%, 6px) scale(0.7); opacity: 0; }
+      25% { transform: translate(-50%, -10px) scale(1.2); opacity: 1; }
+      100% { transform: translate(-50%, -38px) scale(0.9); opacity: 0; }
+    }
+
+    .side-pills {
+      position: absolute;
+      right: 7px;
+      bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 8;
+    }
+    .side-mini-btn {
+      background: rgba(255, 253, 245, 0.95);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 2px 0 rgba(107, 68, 35, 0.16);
+      white-space: nowrap;
+    }
+    .side-mini-btn:active { transform: scale(0.94); }
+
+    /* ================= WAFFLE-FRAMED 7x6 MATCH-3 BOARD ================= */
+    .waffle-frame {
+      position: relative;
+      border-radius: 18px;
+      padding: 7px 8px 8px;
+      border: 3px solid var(--ink);
+      background-color: #f3ce85;
+      background-image:
+        repeating-linear-gradient(45deg, rgba(210, 154, 72, 0.42) 0 4px, transparent 4px 12px),
+        repeating-linear-gradient(-45deg, rgba(210, 154, 72, 0.42) 0 4px, transparent 4px 12px);
+      box-shadow: 0 5px 0 rgba(107, 68, 35, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .stage-ribbon-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .stage-nav-btn {
+      width: 26px;
+      height: 23px;
+      border-radius: 8px;
+      border: 2px solid var(--ink);
+      background: #fff8e7;
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .stage-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .stage-title-pill {
+      background: #7f4d24;
+      color: #fff8e7;
+      border: 2px solid var(--ink-deep);
+      border-radius: 999px;
+      padding: 2px 13px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .board-inner {
+      background: #fffbf0;
+      border: 2.5px solid #c89b65;
+      border-radius: 13px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+
+    .board-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 3px 4px;
+      border-bottom: 2px dashed #ebd4b2;
+      gap: 4px;
+    }
+    .goal-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+    .goal-group.right { justify-content: flex-end; }
+    .goal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #fff5dd;
+      border: 1.5px solid #d9b07a;
+      border-radius: 10px;
+      padding: 1px 5px;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .goal-chip.done {
+      background: #e2f7e2;
+      border-color: #4caf50;
+      color: #2e7d32;
+    }
+    .goal-chip img, .goal-chip svg { width: 18px; height: 18px; object-fit: contain; }
+
+    .moves-center {
+      background: linear-gradient(180deg, #ffe49e, #f6bd52);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 1px 9px;
+      text-align: center;
+      min-width: 58px;
+      box-shadow: 0 2px 0 rgba(107, 68, 35, 0.16);
+      flex-shrink: 0;
+    }
+    .moves-center.low {
+      background: linear-gradient(180deg, #ffb3c1, #ff7096);
+      color: #fff;
+      animation: pulseLow 0.8s infinite;
+    }
+    @keyframes pulseLow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .moves-center .m-num { font-size: 15px; font-weight: 900; line-height: 1.05; }
+    .moves-center .m-txt { font-size: 9px; font-weight: 800; margin-left: 1px; }
+
+    .m3-grid-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 7 / 6;
+      touch-action: none;
+      overscroll-behavior: contain;
+    }
+    .m3-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap: 3px;
+      touch-action: none;
+    }
+
+    .m3-cell {
+      background: #fff5e0;
+      border-radius: 9px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .m3-cell:nth-child(even) { background: #fffaee; }
+    .m3-cell.selected {
+      background: #ffe58f;
+      box-shadow: 0 0 0 2.5px #e67e22 inset;
+      transform: scale(1.06);
+      z-index: 4;
+    }
+    .m3-cell.hint {
+      animation: hintWiggle 0.9s ease-in-out infinite;
+      z-index: 3;
+    }
+    @keyframes hintWiggle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.08) rotate(-5deg); }
+      75% { transform: scale(1.08) rotate(5deg); box-shadow: 0 0 0 2.5px rgba(242, 169, 34, 0.85) inset; }
+    }
+    .m3-cell.invalid-shake { animation: shakeX 0.28s ease; }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .tile-inner {
+      width: 92%;
+      height: 92%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .tile-inner img, .tile-inner svg {
+      width: 96%;
+      height: 96%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 1.5px rgba(107, 68, 35, 0.14));
+    }
+    .tile-inner.popping { transform: scale(1.28); opacity: 0; }
+    .tile-inner.dropping { animation: tileFall 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes tileFall {
+      0% { transform: translateY(-20px) scale(0.9); opacity: 0.72; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .ice-layer {
+      position: absolute;
+      inset: 1px;
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .ice-layer.hp-1 {
+      background: rgba(255, 224, 178, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 0 8px rgba(217, 144, 65, 0.42);
+    }
+    .ice-layer.hp-2 {
+      background: rgba(235, 185, 120, 0.68);
+      border: 2.5px solid #fffdf7;
+      box-shadow: inset 0 0 10px rgba(141, 85, 36, 0.55);
+    }
+
+    .sp-h::after, .sp-v::after, .sp-bomb::after {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      font-size: 9px;
+      font-weight: 900;
+      border-radius: 50%;
+      width: 15px;
+      height: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
+      z-index: 4;
+      box-shadow: 0 0 5px rgba(255, 152, 0, 0.7);
+    }
+    .sp-h::after { content: "↔"; background: #ff7043; color: #fff; }
+    .sp-v::after { content: "↕"; background: #29b6f6; color: #fff; }
+    .sp-bomb::after { content: "💥"; background: #ffca28; font-size: 9px; }
+
+    .fx-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+    .beam-fx {
+      position: absolute;
+      background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,230,100,0.95), rgba(255,255,255,0));
+      animation: beamOut 0.3s ease-out forwards;
+    }
+    @keyframes beamOut {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+    .combo-badge {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%);
+      font-size: 19px;
+      font-weight: 900;
+      color: #ff8f00;
+      text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff, 0 4px 10px rgba(107,68,35,0.25);
+      white-space: nowrap;
+      animation: floatCombo 0.9s ease-out forwards;
+      z-index: 15;
+    }
+    @keyframes floatCombo {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+      25% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -48px) scale(1); }
+    }
+    .spark {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      animation: sparkFly 0.42s ease-out forwards;
+    }
+    @keyframes sparkFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
+    }
+
+    /* ================= BUTTONS & SUB-TABS ================= */
+    .btn-gold {
+      background: linear-gradient(180deg, #ffe07d 0%, #f5b53b 100%);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-weight: 900;
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+    .btn-gold:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+    .btn-gold:disabled { opacity: 0.46; cursor: not-allowed; }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #ffb5c5 0%, #ee7895 100%);
+      color: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-weight: 900;
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+      text-shadow: 0 1px 0 rgba(107, 68, 35, 0.35);
+    }
+    .btn-pink:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+    .btn-cream {
+      background: #fffdf7;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 8px 13px;
+      font-weight: 900;
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(107, 68, 35, 0.25);
+    }
+    .btn-cream:active { transform: translateY(2px); }
+
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 6px 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+    .sub-tab {
+      flex-shrink: 0;
+      padding: 5px 11px;
+      border-radius: 12px;
+      border: 2px solid var(--ink);
+      background: #fffdf7;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sub-tab.active {
+      background: var(--pudding);
+      color: var(--ink);
+      box-shadow: 0 2px 0 rgba(107, 68, 35, 0.2);
+    }
+
+    /* ================= WARDROBE SET-UNLOCK CARDS ================= */
+    .set-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 2px 10px 18px;
+    }
+
+    .set-card {
+      background: #fff;
+      border: 2.5px solid var(--warm-border);
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 3px 0 rgba(107, 68, 35, 0.1);
+    }
+    .set-card.wearing {
+      border-color: var(--ink);
+      background: #fff9e3;
+      box-shadow: 0 4px 0 rgba(107, 68, 35, 0.2);
+    }
+
+    .set-card-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .set-preview-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 14px;
+      background: #fff7e2;
+      border: 2px solid var(--warm-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .set-preview-box img,
+    .set-preview-box svg {
+      width: 94%;
+      height: 94%;
+      object-fit: contain;
+      transition: filter 0.2s ease;
+    }
+    .set-preview-box.locked img,
+    .set-preview-box.locked svg {
+      filter: grayscale(0.55) opacity(0.62);
+    }
+    .set-lock-badge {
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      background: rgba(78, 47, 22, 0.85);
+      color: #fff8e7;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 7px;
+    }
+
+    .part-slots-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .part-slot-box {
+      background: #fffaf0;
+      border: 1.5px solid var(--warm-border);
+      border-radius: 12px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+    }
+    .part-slot-box.owned {
+      background: #fffef9;
+      border-color: #d7a65c;
+    }
+    .part-slot-box.missing {
+      background: #f5efe4;
+      border-style: dashed;
+    }
+    .part-slot-img {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .part-slot-img img,
+    .part-slot-img svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .part-slot-box.missing .part-slot-img img,
+    .part-slot-box.missing .part-slot-img svg {
+      filter: grayscale(1) opacity(0.45);
+    }
+    .part-slot-label {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+    .part-slot-tag {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      font-size: 8.5px;
+      font-weight: 900;
+      padding: 0 4px;
+      border-radius: 5px;
+    }
+    .part-slot-tag.ok { background: #52c41a; color: #fff; }
+    .part-slot-tag.no { background: #c5b49e; color: #fff; }
+
+    .set-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 2px 10px 16px;
+    }
+    .item-card {
+      background: #fff;
+      border: 2px solid var(--warm-border);
+      border-radius: 15px;
+      padding: 6px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .item-card:active { transform: scale(0.96); }
+    .item-card.equipped {
+      border-color: var(--ink);
+      background: #fff7dc;
+      box-shadow: 0 3px 0 rgba(107, 68, 35, 0.18);
+    }
+
+    .r-pill {
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      color: var(--ink);
+    }
+    .r-R { background: var(--r-bg); }
+    .r-SR { background: var(--sr-bg); }
+    .r-SSR { background: linear-gradient(135deg, #ffe58f, #ffbe42); }
+    .item-card .r-pill { position: absolute; top: 4px; left: 4px; }
+
+    .item-thumb {
+      width: 58px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 12px 0 3px;
+      overflow: hidden;
+    }
+    .item-thumb img, .item-thumb svg { width: 100%; height: 100%; object-fit: contain; }
+    .item-name { font-size: 11px; font-weight: 900; line-height: 1.2; }
+    .item-meta { font-size: 9.5px; color: var(--ink-soft); margin-top: 2px; font-weight: 700; }
+
+    .card-list { display: flex; flex-direction: column; gap: 8px; padding: 2px 10px 16px; }
+    .row-card {
+      background: #fff;
+      border: 2px solid var(--warm-border);
+      border-radius: 16px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row-card.active-card {
+      border-color: var(--ink);
+      background: #fff9e3;
+      box-shadow: 0 3px 0 rgba(107, 68, 35, 0.16);
+    }
+    .row-card.locked { opacity: 0.58; background: #f6efe2; }
+
+    /* ================= GACHA MACHINE TEXTURE ================= */
+    .gacha-hero {
+      margin: 10px;
+      background: linear-gradient(180deg, #fff0f5 0%, #fff8e1 100%);
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .gacha-machine-wrap {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .gacha-machine-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 6px 10px rgba(107, 68, 35, 0.18));
+      transform-origin: center bottom;
+    }
+    .gacha-machine-wrap.shaking .gacha-machine-img {
+      animation: gachaWobble 0.58s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes gachaWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-7deg) scale(1.04, 0.96); }
+      35% { transform: rotate(7deg) scale(0.97, 1.05); }
+      55% { transform: rotate(-5deg) scale(1.03, 0.98); }
+      75% { transform: rotate(4deg) scale(1.01, 1.01); }
+    }
+
+    .gacha-sparkle {
+      position: absolute;
+      font-size: 18px;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .gacha-machine-wrap.shaking .gacha-sparkle {
+      animation: gachaSparklePop 0.6s ease-out forwards;
+    }
+    @keyframes gachaSparklePop {
+      0% { transform: scale(0.4) translateY(8px); opacity: 0; }
+      35% { transform: scale(1.25) translateY(-8px); opacity: 1; }
+      100% { transform: scale(0.8) translateY(-22px); opacity: 0; }
+    }
+
+    .pity-card {
+      width: 100%;
+      background: #fff;
+      border: 2px solid var(--warm-border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    .pity-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #f4e3c1;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+      border: 1.5px solid var(--ink);
+    }
+    .pity-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffe07d, #ff9800);
+      transition: width 0.35s ease;
+    }
+    .gacha-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 10px 10px;
+    }
+
+    /* Album */
+    .album-card {
+      margin: 0 10px 10px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 3px 0 rgba(107, 68, 35, 0.12);
+    }
+    .album-top { display: flex; gap: 10px; align-items: center; }
+    .album-preview {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      background: #fff8e7;
+      border: 2px solid var(--warm-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .album-preview img, .album-preview svg { width: 94%; height: 94%; object-fit: contain; }
+    .wax-seal {
+      background: #ff6b8b;
+      color: #fff;
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    /* ================= TOAST & MODAL ================= */
+    #toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: var(--ink);
+      color: #fff8e7;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      white-space: nowrap;
+      box-shadow: 0 5px 14px rgba(107, 68, 35, 0.25);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(65, 38, 16, 0.56);
+      backdrop-filter: blur(3px);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: #fffdf7;
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(65, 38, 16, 0.35);
+      animation: popModal 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popModal {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .asset-group-box {
+      border: 2px solid var(--warm-border);
+      border-radius: 12px;
+      background: #fff9ec;
+      margin-bottom: 8px;
+      text-align: left;
+      overflow: hidden;
+    }
+    .asset-group-box summary {
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 900;
+      background: #ffefc2;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .asset-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 10px;
+      border-top: 1px dashed #ebd4b2;
+      font-size: 10.5px;
+      font-weight: 800;
+      gap: 6px;
+    }
+
+    .pull-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .pull-grid.single {
+      grid-template-columns: 1fr;
+      max-width: 220px;
+      margin: 12px auto;
+    }
+    .pull-item {
+      border-radius: 14px;
+      padding: 8px 6px;
+      border: 2px solid var(--ink);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .pull-item.glow-R { background: linear-gradient(180deg, #fff, #eaf4ff); }
+    .pull-item.glow-SR { background: linear-gradient(180deg, #fff7ff, #eed6ff); box-shadow: 0 0 14px rgba(182, 126, 232, 0.45); }
+    .pull-item.glow-SSR { background: linear-gradient(180deg, #fffde7, #ffd666); box-shadow: 0 0 20px rgba(242, 169, 34, 0.65); }
+    .new-pill {
+      position: absolute; top: 4px; right: 4px;
+      background: #ff4d6d; color: #fff; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px;
+    }
+    .dup-pill {
+      margin-top: 3px; background: #fff0f5; border: 1.5px solid #ff8fab; color: #c2185b;
+      font-size: 9.5px; font-weight: 900; padding: 1px 6px; border-radius: 999px;
+    }
+    .prog-pill {
+      margin-top: 3px;
+      background: #fff8dc;
+      border: 1.5px solid #e3c295;
+      color: var(--ink);
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .complete-pill {
+      margin-top: 4px;
+      background: linear-gradient(90deg, #ff7eb3, #ffbe42);
+      color: #fff;
+      border: 1.5px solid var(--ink);
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 8px;
+      text-shadow: 0 1px 0 rgba(78, 47, 22, 0.35);
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="boot-error-banner"></div>
+
+  <!-- TOP STATUS BAR -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <div class="hud-pill level-pill" id="hud-level-pill" onclick="openLevelDrawer()">
+        <span>🎯</span>
+        <span id="hud-level-text">第1关</span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-pill" title="布丁币"><span>🪙</span><span id="hud-coins">600</span></div>
+      <div class="hud-pill" title="焦糖星星"><span>⭐</span><span id="hud-stars">30</span></div>
+      <button class="icon-btn" id="btn-mute" title="开关音效">🔊</button>
+      <button class="icon-btn" id="btn-settings" title="素材检测 (47张)">
+        🎨<span class="asset-dot" id="asset-dot"></span>
+      </button>
+    </div>
+  </header>
+
+  <div id="toast"></div>
+
+  <!-- Hidden file inputs for local preview -->
+  <input type="file" id="local-folder-input" webkitdirectory directory multiple accept="image/*,.webp" style="display:none;" />
+  <input type="file" id="local-files-input" multiple accept="image/*,.webp" style="display:none;" />
+
+  <!-- MAIN CONTENT -->
+  <main class="main-view">
+    <!-- TAB 1: 消除闯关 -->
+    <section id="tab-play" class="tab-pane active">
+      <div class="play-wrap">
+        <div class="room-stage" id="play-room-stage">
+          <div class="room-bg-layer" id="play-room-bg"></div>
+          <div class="stage-top-pills">
+            <div class="stage-pill" id="play-skill-pill" onclick="switchTab('wardrobe','skill')">⚡ 经典焦糖布丁</div>
+            <div class="stage-pill gold" id="play-set-pill" onclick="switchTab('wardrobe','sets')">✨ 经典焦糖布丁</div>
+          </div>
+          <div class="speech-bubble" id="play-speech">今天穿这套，消除更有动力哦！♥</div>
+          <div class="room-chars">
+            <div class="muffin-holder" id="play-muffin"></div>
+            <div class="purin-holder" id="play-purin"></div>
+          </div>
+          <div class="side-pills">
+            <button class="side-mini-btn" onclick="openLevelDrawer()">🗺️ 选关</button>
+            <button class="side-mini-btn" onclick="switchTab('wardrobe')">👗 衣橱</button>
+            <button class="side-mini-btn" onclick="switchTab('gacha')">🎁 抽卡</button>
+          </div>
+        </div>
+
+        <div class="waffle-frame">
+          <div class="stage-ribbon-row">
+            <button class="stage-nav-btn" id="btn-prev-stage">◀</button>
+            <div class="stage-title-pill" id="board-stage-title" onclick="openLevelDrawer()">第1关：甜蜜初遇</div>
+            <button class="stage-nav-btn" id="btn-next-stage">▶</button>
+          </div>
+
+          <div class="board-inner">
+            <div class="board-hud">
+              <div class="goal-group" id="board-goals-left"></div>
+              <div class="moves-center" id="board-moves-box">
+                <span class="m-num" id="board-moves-num">20</span><span class="m-txt">步</span>
+              </div>
+              <div class="goal-group right" id="board-goals-right"></div>
+            </div>
+
+            <div class="m3-grid-wrap" id="m3-grid-wrap">
+              <div class="m3-grid" id="m3-grid"></div>
+              <div class="fx-layer" id="fx-layer"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 换装衣橱 -->
+    <section id="tab-wardrobe" class="tab-pane">
+      <div class="room-stage large" id="wardrobe-room-stage">
+        <div class="room-bg-layer" id="wardrobe-room-bg"></div>
+        <div class="stage-top-pills">
+          <div class="stage-pill gold" id="wardrobe-worn-badge">✨ 当前穿戴：经典焦糖布丁</div>
+          <div class="stage-pill" onclick="unequipToBase()">🐾 换回默认素体</div>
+        </div>
+        <div class="room-chars">
+          <div class="muffin-holder" id="wardrobe-muffin"></div>
+          <div class="purin-holder" id="wardrobe-purin"></div>
+        </div>
+      </div>
+
+      <div class="sub-tabs" id="wardrobe-tabs">
+        <button class="sub-tab active" data-wtab="sets">👗 套装衣橱 (8)</button>
+        <button class="sub-tab" data-wtab="skill">⚡ 套装技能</button>
+        <button class="sub-tab" data-wtab="room">🖼️ 主题房间 (6)</button>
+      </div>
+      <div id="wardrobe-body"></div>
+    </section>
+
+    <!-- TAB 3: 幸运抽卡 -->
+    <section id="tab-gacha" class="tab-pane">
+      <div class="gacha-hero">
+        <div style="font-size:17px;font-weight:900;">🎀 布丁甜蜜扭蛋机</div>
+        <div style="font-size:11px;color:var(--ink-soft);font-weight:800;margin:2px 0 6px;">抽取独立配件收集进度 · 集齐 3 件解锁整套精绘与技能</div>
+        <div id="gacha-machine-box"></div>
+        <div class="pity-card">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;">
+            <span>🌟 30抽必出 SSR 硬保底</span>
+            <span id="gacha-pity-text" style="color:#d85c00;">还差 30/30 抽</span>
+          </div>
+          <div class="pity-bar-bg"><div class="pity-bar-fill" id="gacha-pity-fill" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="gacha-actions">
+        <button class="btn-gold" id="btn-gacha-1" style="display:flex;flex-direction:column;align-items:center;padding:10px;">
+          <span style="font-size:14px;">✨ 单抽一次</span>
+          <span style="font-size:11px;margin-top:2px;">🪙 60 布丁币</span>
+        </button>
+        <button class="btn-pink" id="btn-gacha-10" style="display:flex;flex-direction:column;align-items:center;padding:10px;">
+          <span style="font-size:14px;">🎉 十连抽 (9折)</span>
+          <span style="font-size:11px;margin-top:2px;">🪙 540 布丁币 · 必出SR+</span>
+        </button>
+      </div>
+
+      <div style="margin:0 10px 14px;background:#fff;border:2px solid var(--warm-border);border-radius:16px;padding:10px 12px;font-size:11.5px;line-height:1.65;color:var(--ink-soft);font-weight:700;">
+        <div style="font-weight:900;color:var(--ink);margin-bottom:3px;">📋 扭蛋概率说明</div>
+        <div>• 概率：<b>SSR 6%</b> / <b>SR 24%</b> / <b>R 70%</b>，十连必出至少 <b>1 件 SR+</b>。</div>
+        <div>• 每 <b>30 抽</b>触发硬保底必出 SSR（优先未拥有）。</div>
+        <div>• 重复配件自动转为 <b>焦糖星星</b>（R +5⭐ / SR +15⭐ / SSR +40⭐），可在星星兑换补齐缺失配件。</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 星星兑换 -->
+    <section id="tab-shop" class="tab-pane">
+      <div class="sub-tabs" id="shop-filter-tabs" style="padding-top:10px;">
+        <button class="sub-tab active" data-sf="ALL">全部</button>
+        <button class="sub-tab" data-sf="SSR">SSR (100⭐)</button>
+        <button class="sub-tab" data-sf="SR">SR (45⭐)</button>
+        <button class="sub-tab" data-sf="R">R (15⭐)</button>
+      </div>
+      <div id="shop-body"></div>
+    </section>
+
+    <!-- TAB 5: 收藏图鉴 -->
+    <section id="tab-album" class="tab-pane">
+      <div class="sub-tabs" id="album-tabs" style="padding-top:10px;">
+        <button class="sub-tab active" data-atab="sets">📖 套装图鉴 (8)</button>
+        <button class="sub-tab" data-atab="rooms">🏠 房间 (6)</button>
+        <button class="sub-tab" data-atab="stages">🗺️ 关卡 (15)</button>
+      </div>
+      <div id="album-body"></div>
+    </section>
+  </main>
+
+  <!-- BOTTOM 5-TAB NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="play"><span class="nav-ico">🍮</span><span>消除闯关</span></button>
+    <button class="nav-btn" data-tab="wardrobe"><span class="nav-ico">👗</span><span>换装衣橱</span></button>
+    <button class="nav-btn" data-tab="gacha"><span class="nav-ico">🎁</span><span>幸运抽卡</span></button>
+    <button class="nav-btn" data-tab="shop"><span class="nav-ico">⭐</span><span>星星兑换</span></button>
+    <button class="nav-btn" data-tab="album"><span class="nav-ico">📖</span><span>收藏图鉴</span></button>
+  </nav>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal-box" id="modal-box"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. SAFE STORAGE WRAPPER
+   ============================================================================ */
+const safeStorage = (() => {
+  const mem = {};
+  return {
+    get(k) { try { return window.localStorage.getItem(k); } catch (e) { return mem[k] || null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { mem[k] = String(v); } },
+    remove(k) { try { window.localStorage.removeItem(k); } catch (e) { delete mem[k]; } }
+  };
+})();
+
+/* ============================================================================
+   2. DATA: 47 ASSETS, 8 SETS (24 DISPLAY PARTS), 6 ROOMS, 6 TILES, 15 LEVELS
+   ============================================================================ */
+const SETS = {
+  classic:    { id: 'classic',    name: '经典焦糖布丁',   rarity: 'R',   skillDesc: '开局额外 +2 步',                                          pieces: ['hat_classic', 'outfit_classic', 'hand_classic'] },
+  pajama:     { id: 'pajama',     name: '云朵睡衣派对',   rarity: 'R',   skillDesc: '通关结算布丁币 +15%',                                     pieces: ['hat_pajama', 'outfit_pajama', 'hand_pajama'] },
+  strawberry: { id: 'strawberry', name: '草莓甜点师',     rarity: 'SR',  skillDesc: '开局随机生成 1 枚直线特效棋子',                            pieces: ['hat_strawberry', 'outfit_strawberry', 'hand_strawberry'] },
+  sakura:     { id: 'sakura',     name: '春日樱花野餐',   rarity: 'SR',  skillDesc: '步数归零未过关时自动触发 1 次幸运续命 +3 步',                 pieces: ['hat_sakura', 'outfit_sakura', 'hand_sakura'] },
+  raincoat:   { id: 'raincoat',   name: '雨天小黄鸭',     rarity: 'SR',  skillDesc: '每完成 5 次消除自动消除 1 个目标或障碍棋子',                  pieces: ['hat_raincoat', 'outfit_raincoat', 'hand_raincoat'] },
+  barista:    { id: 'barista',    name: '黑围裙咖啡大师', rarity: 'SSR', skillDesc: '开局自带 1 枚彩虹魔力球 + 通关布丁币 +25%',                 pieces: ['hat_barista', 'outfit_barista', 'hand_barista'] },
+  starry:     { id: 'starry',     name: '星夜魔法布丁',   rarity: 'SSR', skillDesc: '开局 +3 步 + 随机生成 2 枚特效棋子',                        pieces: ['hat_starry', 'outfit_starry', 'hand_starry'] },
+  christmas:  { id: 'christmas',  name: '暖冬圣诞布丁',   rarity: 'SSR', skillDesc: '开局1炸弹+1直线特效 · 概率祝福+1步(最多3次) · 布丁币+30%',  pieces: ['hat_christmas', 'outfit_christmas', 'hand_christmas'] }
+};
+
+const ITEMS = {
+  hat_classic:       { id: 'hat_classic',       name: '棕色贝雷帽',     slot: 'hat',    set: 'classic',    rarity: 'R',   starter: true },
+  outfit_classic:    { id: 'outfit_classic',    name: '焦糖背带短裤',   slot: 'outfit', set: 'classic',    rarity: 'R',   starter: true },
+  hand_classic:      { id: 'hand_classic',      name: '焦糖布丁勺',     slot: 'hand',   set: 'classic',    rarity: 'R',   starter: true },
+
+  hat_pajama:        { id: 'hat_pajama',        name: '云朵星月睡帽',   slot: 'hat',    set: 'pajama',     rarity: 'R' },
+  outfit_pajama:     { id: 'outfit_pajama',     name: '云朵连体睡衣',   slot: 'outfit', set: 'pajama',     rarity: 'R' },
+  hand_pajama:       { id: 'hand_pajama',       name: '迷你马芬玩偶',   slot: 'hand',   set: 'pajama',     rarity: 'R' },
+
+  hat_strawberry:    { id: 'hat_strawberry',    name: '草莓奶油厨师帽', slot: 'hat',    set: 'strawberry', rarity: 'SR' },
+  outfit_strawberry: { id: 'outfit_strawberry', name: '草莓甜点围裙裙', slot: 'outfit', set: 'strawberry', rarity: 'SR' },
+  hand_strawberry:   { id: 'hand_strawberry',   name: '草莓奶油蛋糕',   slot: 'hand',   set: 'strawberry', rarity: 'SR' },
+
+  hat_sakura:        { id: 'hat_sakura',        name: '樱花丝带草帽',   slot: 'hat',    set: 'sakura',     rarity: 'SR' },
+  outfit_sakura:     { id: 'outfit_sakura',     name: '樱花碎花围裙裙', slot: 'outfit', set: 'sakura',     rarity: 'SR' },
+  hand_sakura:       { id: 'hand_sakura',       name: '樱花野餐花篮',   slot: 'hand',   set: 'sakura',     rarity: 'SR' },
+
+  hat_raincoat:      { id: 'hat_raincoat',      name: '小黄鸭头套',     slot: 'hat',    set: 'raincoat',   rarity: 'SR' },
+  outfit_raincoat:   { id: 'outfit_raincoat',   name: '小黄鸭雨衣外套', slot: 'outfit', set: 'raincoat',   rarity: 'SR' },
+  hand_raincoat:     { id: 'hand_raincoat',     name: '彩虹小雨伞',     slot: 'hand',   set: 'raincoat',   rarity: 'SR' },
+
+  hat_barista:       { id: 'hat_barista',       name: '咖啡师黑贝雷帽', slot: 'hat',    set: 'barista',    rarity: 'SSR' },
+  outfit_barista:    { id: 'outfit_barista',    name: '咖啡师黑围裙',   slot: 'outfit', set: 'barista',    rarity: 'SSR' },
+  hand_barista:      { id: 'hand_barista',      name: '爱心拉花拿铁',   slot: 'hand',   set: 'barista',    rarity: 'SSR' },
+
+  hat_starry:        { id: 'hat_starry',        name: '星月魔法皇冠',   slot: 'hat',    set: 'starry',     rarity: 'SSR' },
+  outfit_starry:     { id: 'outfit_starry',     name: '星夜魔法披风',   slot: 'outfit', set: 'starry',     rarity: 'SSR' },
+  hand_starry:       { id: 'hand_starry',       name: '星月魔法棒',     slot: 'hand',   set: 'starry',     rarity: 'SSR' },
+
+  hat_christmas:     { id: 'hat_christmas',     name: '暖冬冬青圣诞帽', slot: 'hat',    set: 'christmas',  rarity: 'SSR' },
+  outfit_christmas:  { id: 'outfit_christmas',  name: '圣诞红绒外套',   slot: 'outfit', set: 'christmas',  rarity: 'SSR' },
+  hand_christmas:    { id: 'hand_christmas',    name: '圣诞姜饼礼盒',   slot: 'hand',   set: 'christmas',  rarity: 'SSR' }
+};
+
+const RARITY_CFG = {
+  R:   { dupStars: 5,  shopCost: 15 },
+  SR:  { dupStars: 15, shopCost: 45 },
+  SSR: { dupStars: 40, shopCost: 100 }
+};
+
+const ROOMS = [
+  { id: 'default',    name: '甜蜜布丁客厅', unlockLevel: 0,  icon: '🏠' },
+  { id: 'pajama',     name: '星夜云朵卧室', unlockLevel: 3,  icon: '🌙' },
+  { id: 'strawberry', name: '草莓烘焙工坊', unlockLevel: 5,  icon: '🍰' },
+  { id: 'sakura',     name: '春日樱花野餐', unlockLevel: 7,  icon: '🌸' },
+  { id: 'barista',    name: '星光咖啡角',   unlockLevel: 10, icon: '☕' },
+  { id: 'christmas',  name: '圣诞壁炉小屋', unlockLevel: 12, icon: '🎄' }
+];
+
+const TILES = [
+  { id: 0, key: 'purin',      name: '布丁屁屁' },
+  { id: 1, key: 'pudding',    name: '焦糖布丁' },
+  { id: 2, key: 'beret',      name: '棕色贝雷帽' },
+  { id: 3, key: 'strawberry', name: '甜草莓' },
+  { id: 4, key: 'cup',        name: '奶油杯' },
+  { id: 5, key: 'muffin',     name: '仓鼠马芬' }
+];
+
+const ASSET_MANIFEST = [
+  { key: 'purin_base',    group: 'chars', label: '布丁狗素体',   path: './assets/chars/purin_base' },
+  { key: 'muffin',        group: 'chars', label: '仓鼠马芬',     path: './assets/chars/muffin' },
+
+  ...Object.values(SETS).map(s => ({ key: `set_${s.id}`, group: 'sets', label: `套装·${s.name}`, path: `./assets/sets/set_${s.id}` })),
+  ...TILES.map(t => ({ key: `tile_${t.key}`, group: 'tiles', label: `棋子·${t.name}`, path: `./assets/tiles/tile_${t.key}` })),
+  ...ROOMS.map(r => ({ key: `room_${r.id}`, group: 'rooms', label: `房间·${r.name}`, path: `./assets/rooms/room_${r.id}` })),
+  ...Object.values(ITEMS).map(it => ({ key: it.id, group: 'parts', label: `${it.slot === 'hat' ? '头饰' : it.slot === 'outfit' ? '服装' : '手持'}·${it.name}`, path: `./assets/parts/${it.id}` })),
+
+  { key: 'gacha_machine', group: 'ui',    label: '布丁甜蜜扭蛋机', path: './assets/ui/gacha_machine' }
+];
+
+const LEVELS = [
+  { id: 1,  name: '甜蜜初遇',             moves: 20, coins: 120, starScores: [900, 1600, 2400],  goals: [{ type: 'tile', tileId: 3, count: 12 }, { type: 'tile', tileId: 1, count: 12 }], ice: [] },
+  { id: 2,  name: '焦糖午茶',             moves: 20, coins: 140, starScores: [1100, 1900, 2700], goals: [{ type: 'tile', tileId: 0, count: 14 }, { type: 'tile', tileId: 2, count: 14 }], ice: [] },
+  { id: 3,  name: '云朵好梦',             moves: 22, coins: 160, starScores: [1300, 2200, 3100], unlockRoom: 'pajama', goals: [{ type: 'ice', count: 10 }, { type: 'tile', tileId: 4, count: 14 }], ice: [[1,2,1],[1,3,1],[1,4,1],[2,1,1],[2,2,1],[2,4,1],[2,5,1],[3,2,1],[3,3,1],[3,4,1]] },
+  { id: 4,  name: '樱花微风',             moves: 22, coins: 180, starScores: [1500, 2400, 3400], goals: [{ type: 'tile', tileId: 3, count: 18 }, { type: 'tile', tileId: 5, count: 18 }], ice: [] },
+  { id: 5,  name: '草莓庄园',             moves: 24, coins: 200, starScores: [1800, 2800, 3900], unlockRoom: 'strawberry', goals: [{ type: 'tile', tileId: 3, count: 22 }, { type: 'tile', tileId: 1, count: 15 }, { type: 'ice', count: 6 }], ice: [[2,2,1],[2,3,1],[2,4,1],[3,2,1],[3,3,1],[3,4,1]] },
+  { id: 6,  name: '曲奇茶会',             moves: 23, coins: 220, starScores: [1800, 2900, 4000], goals: [{ type: 'tile', tileId: 2, count: 20 }, { type: 'ice', count: 8 }], ice: [[1,2,1],[1,4,1],[2,1,1],[2,5,1],[3,1,1],[3,5,1],[4,2,1],[4,4,1]] },
+  { id: 7,  name: '落樱野餐',             moves: 24, coins: 250, starScores: [2000, 3100, 4300], unlockRoom: 'sakura', goals: [{ type: 'tile', tileId: 5, count: 22 }, { type: 'ice', count: 12 }], ice: [[1,1,1],[1,2,1],[1,4,1],[1,5,1],[2,2,1],[2,3,2],[2,4,1],[3,2,1],[3,3,2],[3,4,1],[4,2,1],[4,4,1]] },
+  { id: 8,  name: '雨后彩虹',             moves: 24, coins: 280, starScores: [2200, 3400, 4600], goals: [{ type: 'tile', tileId: 4, count: 24 }, { type: 'ice', count: 10 }], ice: [[1,1,1],[1,3,1],[1,5,1],[2,2,1],[2,4,1],[3,2,1],[3,4,1],[4,1,1],[4,3,1],[4,5,1]] },
+  { id: 9,  name: '星光派对',             moves: 25, coins: 320, starScores: [2400, 3700, 5000], goals: [{ type: 'ice', count: 14 }, { type: 'tile', tileId: 0, count: 22 }], ice: [[0,2,1],[0,4,1],[1,1,1],[1,2,2],[1,3,1],[1,4,2],[1,5,1],[2,2,2],[2,3,2],[2,4,2],[3,2,1],[3,3,1],[3,4,1],[4,3,1]] },
+  { id: 10, name: '布丁咖啡馆',           moves: 26, coins: 420, starScores: [2800, 4200, 5800], unlockRoom: 'barista', goals: [{ type: 'ice', count: 12 }, { type: 'tile', tileId: 3, count: 26 }, { type: 'tile', tileId: 0, count: 20 }], ice: [[1,2,2],[1,3,2],[1,4,2],[2,2,1],[2,3,2],[2,4,1],[3,2,1],[3,3,2],[3,4,1],[4,2,1],[4,3,1],[4,4,1]] },
+  { id: 11, name: '冬日圣诞篇·雪花小径',   moves: 22, coins: 340, starScores: [2400, 3600, 4800], goals: [{ type: 'tile', tileId: 0, count: 16 }, { type: 'tile', tileId: 5, count: 16 }, { type: 'ice', count: 6 }], ice: [[1,2,1],[1,4,1],[2,3,1],[3,3,1],[4,2,1],[4,4,1]] },
+  { id: 12, name: '冬日圣诞篇·壁炉派对',   moves: 23, coins: 380, starScores: [2600, 3900, 5200], unlockRoom: 'christmas', goals: [{ type: 'tile', tileId: 3, count: 18 }, { type: 'tile', tileId: 1, count: 18 }, { type: 'ice', count: 8 }], ice: [[1,2,1],[1,3,1],[1,4,1],[2,2,1],[2,4,1],[3,2,1],[3,3,1],[3,4,1]] },
+  { id: 13, name: '冬日圣诞篇·驯鹿铃铛',   moves: 24, coins: 400, starScores: [2800, 4200, 5600], goals: [{ type: 'tile', tileId: 2, count: 20 }, { type: 'tile', tileId: 4, count: 20 }, { type: 'ice', count: 8 }], ice: [[1,1,1],[1,5,1],[2,2,1],[2,4,1],[3,2,1],[3,4,1],[4,1,1],[4,5,1]] },
+  { id: 14, name: '冬日圣诞篇·平安夜曲',   moves: 25, coins: 460, starScores: [3000, 4500, 6000], goals: [{ type: 'tile', tileId: 0, count: 24 }, { type: 'tile', tileId: 1, count: 22 }, { type: 'ice', count: 10 }], ice: [[1,2,1],[1,3,2],[1,4,1],[2,2,2],[2,3,1],[2,4,2],[3,2,1],[3,3,2],[3,4,1],[4,3,1]] },
+  { id: 15, name: '冬日圣诞篇·奇幻终章',   moves: 28, coins: 600, starScores: [3500, 5200, 7000], goals: [{ type: 'tile', tileId: 0, count: 26 }, { type: 'tile', tileId: 3, count: 24 }, { type: 'tile', tileId: 4, count: 24 }, { type: 'ice', count: 12 }], ice: [[1,2,2],[1,3,2],[1,4,2],[2,2,1],[2,3,2],[2,4,1],[3,2,1],[3,3,2],[3,4,1],[4,2,1],[4,3,2],[4,4,1]] }
+];
+
+const SPEECH_LINES = [
+  '今天穿这套，消除更有动力哦！♥',
+  '布丁屁屁弹弹的，快来消消乐吧~',
+  '马芬也在旁边为你加油呢！✨',
+  '戳我干嘛呀~ 嘻嘻好痒哦 🍮',
+  '集齐 3 件配件就能换上精绘整套啦！'
+];
+
+/* ============================================================================
+   3. STATE & BACKWARD-COMPATIBLE MIGRATION
+   ============================================================================ */
+const SAVE_KEY = 'purin_wardrobe_v5';
+const OLD_KEYS = ['purin_wardrobe_v4', 'purin_wardrobe_v3', 'purin_wardrobe_v2', 'purin_wardrobe_v1'];
+
+function migrateItemId(oldId) {
+  if (!oldId || typeof oldId !== 'string') return null;
+  if (ITEMS[oldId]) return oldId;
+  if (oldId.startsWith('prop_')) {
+    const cand = 'hand_' + oldId.slice(5);
+    if (ITEMS[cand]) return cand;
+  }
+  const m = oldId.match(/^([a-z]+)_(head|outfit|hand)$/);
+  if (m) {
+    const slot = m[2] === 'head' ? 'hat' : m[2];
+    const cand = `${slot}_${m[1]}`;
+    if (ITEMS[cand]) return cand;
+  }
+  return null;
+}
+
+function migrateRoomId(oldId) {
+  const map = { living: 'default', bakery: 'strawberry', cafe: 'barista', starry: 'pajama' };
+  const mapped = map[oldId] || oldId;
+  return ROOMS.some(r => r.id === mapped) ? mapped : 'default';
+}
+
+function defaultState() {
+  return {
+    coins: 600,
+    stars: 30,
+    maxUnlockedLevel: 1,
+    currentLevel: 1,
+    levelStars: {},
+    ownedItems: ['hat_classic', 'outfit_classic', 'hand_classic'],
+    wornSetId: 'classic',
+    activeSkillSet: 'classic',
+    activeRoom: 'default',
+    pityCount: 0,
+    muted: false
+  };
+}
+
+function loadState() {
+  const def = defaultState();
+  let raw = safeStorage.get(SAVE_KEY);
+  if (!raw) {
+    for (const ok of OLD_KEYS) {
+      raw = safeStorage.get(ok);
+      if (raw) break;
+    }
+  }
+  if (!raw) return def;
+  try {
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== 'object') return def;
+    const st = { ...def, ...p };
+
+    const migratedOwned = new Set(def.ownedItems);
+    if (Array.isArray(p.ownedItems)) {
+      p.ownedItems.forEach(id => {
+        const m = migrateItemId(id);
+        if (m) migratedOwned.add(m);
+      });
+    }
+    st.ownedItems = Array.from(migratedOwned);
+
+    const hasCompleteSet = sid => !!SETS[sid] && SETS[sid].pieces.every(pid => st.ownedItems.includes(pid));
+
+    // Normalize wornSetId from new or old save format
+    if ('wornSetId' in p) {
+      st.wornSetId = (p.wornSetId && hasCompleteSet(p.wornSetId)) ? p.wornSetId : null;
+    } else if (p.equipped && typeof p.equipped === 'object') {
+      const h = ITEMS[migrateItemId(p.equipped.hat || p.equipped.head)]?.set;
+      const o = ITEMS[migrateItemId(p.equipped.outfit)]?.set;
+      const hd = ITEMS[migrateItemId(p.equipped.hand || p.equipped.prop)]?.set;
+      st.wornSetId = (h && h === o && o === hd && hasCompleteSet(h)) ? h : null;
+    } else {
+      st.wornSetId = hasCompleteSet('classic') ? 'classic' : null;
+    }
+
+    st.activeSkillSet = (SETS[p.activeSkillSet] && hasCompleteSet(p.activeSkillSet)) ? p.activeSkillSet : 'classic';
+    st.activeRoom = migrateRoomId(p.activeRoom);
+    if (!st.levelStars || typeof st.levelStars !== 'object') st.levelStars = {};
+    st.maxUnlockedLevel = Math.max(1, Math.min(LEVELS.length, Number(st.maxUnlockedLevel) || 1));
+    st.currentLevel = Math.max(1, Math.min(st.maxUnlockedLevel, Number(st.currentLevel) || 1));
+    st.coins = Math.max(0, Number(st.coins) || 0);
+    st.stars = Math.max(0, Number(st.stars) || 0);
+    st.pityCount = Math.max(0, Math.min(29, Number(st.pityCount) || 0));
+    st.muted = !!st.muted;
+    return st;
+  } catch (e) {
+    return def;
+  }
+}
+
+let state = loadState();
+let activeTab = 'play';
+let wardrobeSub = 'sets';
+let shopFilter = 'ALL';
+let albumTab = 'sets';
+let board = null;
+let hintTimer = null;
+
+function saveState() { safeStorage.set(SAVE_KEY, JSON.stringify(state)); }
+function getSetOwnedCount(setId) { return SETS[setId] ? SETS[setId].pieces.filter(id => state.ownedItems.includes(id)).length : 0; }
+function isSetComplete(setId) { return getSetOwnedCount(setId) === 3; }
+function isRoomUnlocked(roomId) { const r = ROOMS.find(x => x.id === roomId); return !!r && (r.unlockLevel === 0 || !!state.levelStars[r.unlockLevel]); }
+
+/* ============================================================================
+   4. 47-ASSET WEBP-FIRST 3-TIER LAZY LOADER (new Image() ONLY)
+   ============================================================================ */
+const AssetManager = (() => {
+  const byKey = {};
+  const urls = {};
+  const status = {};   // 'idle' | 'loading' | 'loaded' | 'fallback'
+  const format = {};   // 'WebP' | 'PNG' | 'JPG' | '本地预览'
+  ASSET_MANIFEST.forEach(e => { byKey[e.key] = e; status[e.key] = 'idle'; });
+
+  let supportsWebP = false;
+  try {
+    const c = document.createElement('canvas');
+    supportsWebP = !!(c.getContext && c.toDataURL('image/webp').indexOf('data:image/webp') === 0);
+  } catch (e) {}
+
+  const EXT_CHAIN = supportsWebP ? ['.webp', '.png', '.jpg', '.jpeg'] : ['.png', '.jpg', '.jpeg'];
+  const scheduleIdle = window.requestIdleCallback
+    ? fn => window.requestIdleCallback(fn, { timeout: 600 })
+    : fn => setTimeout(fn, 280);
+
+  let idleStarted = false, idleQueue = [], idleActive = 0, refreshTimer = null, tileDirty = false, modalOpen = false;
+
+  function scheduleRefresh(key) {
+    if (key && key.startsWith('tile_')) tileDirty = true;
+    if (refreshTimer) return;
+    refreshTimer = setTimeout(() => {
+      refreshTimer = null;
+      updateAssetDot();
+      renderPlayRoom();
+      if (activeTab === 'wardrobe') renderWardrobe();
+      if (activeTab === 'gacha') renderGacha();
+      if (activeTab === 'shop') renderShop();
+      if (activeTab === 'album') renderAlbum();
+      if (tileDirty && board) {
+        renderBoardHUD();
+        if (!board.busy) { renderGrid(); tileDirty = false; }
+      }
+      if (modalOpen && document.getElementById('modal-backdrop').classList.contains('show')) {
+        renderAssetInspectorBody();
+      }
+    }, 90);
+  }
+
+  function probe(key, done) {
+    const entry = byKey[key];
+    if (!entry) { if (done) done(); return; }
+    if (status[key] === 'loaded' || status[key] === 'loading') { if (done) done(); return; }
+    status[key] = 'loading';
+    let idx = 0;
+    function next() {
+      if (idx >= EXT_CHAIN.length) {
+        status[key] = 'fallback';
+        scheduleRefresh(key);
+        if (done) done();
+        return;
+      }
+      const ext = EXT_CHAIN[idx++];
+      const src = entry.path + ext;
+      const img = new Image();
+      img.onload = () => {
+        urls[key] = src;
+        status[key] = 'loaded';
+        format[key] = ext === '.webp' ? 'WebP' : (ext === '.png' ? 'PNG' : 'JPG');
+        scheduleRefresh(key);
+        if (done) done();
+      };
+      img.onerror = next;
+      img.src = src;
+    }
+    next();
+  }
+
+  function startFirstScreen() {
+    const tier1 = [
+      `room_${state.activeRoom}`,
+      state.wornSetId ? `set_${state.wornSetId}` : 'purin_base',
+      'muffin',
+      ...TILES.map(t => `tile_${t.key}`)
+    ];
+    let left = tier1.length;
+    const startTier3 = () => { if (!idleStarted) startIdle(); };
+    const timer = setTimeout(startTier3, 2500);
+    tier1.forEach(k => probe(k, () => { left--; if (left <= 0) { clearTimeout(timer); startTier3(); } }));
+  }
+
+  function promote(keys) {
+    (Array.isArray(keys) ? keys : [keys]).forEach(k => {
+      if (byKey[k] && status[k] === 'idle') {
+        idleQueue = idleQueue.filter(x => x !== k);
+        probe(k);
+      }
+    });
+  }
+
+  function startIdle() {
+    if (idleStarted) return;
+    idleStarted = true;
+    idleQueue = ASSET_MANIFEST.map(e => e.key).filter(k => status[k] === 'idle');
+    pump();
+  }
+
+  function pump() {
+    if (!idleQueue.length || idleActive >= 2) return;
+    scheduleIdle(() => {
+      while (idleActive < 2 && idleQueue.length) {
+        const k = idleQueue.shift();
+        if (status[k] !== 'idle') continue;
+        idleActive++;
+        probe(k, () => { idleActive--; pump(); });
+      }
+    });
+  }
+
+  function preloadAll() {
+    idleQueue = [];
+    ASSET_MANIFEST.forEach(e => {
+      if (status[e.key] === 'idle' || status[e.key] === 'fallback') {
+        status[e.key] = 'idle';
+        probe(e.key);
+      }
+    });
+  }
+
+  function loadLocalFiles(fileList) {
+    let matched = 0;
+    const map = {};
+    ASSET_MANIFEST.forEach(e => { map[e.key.toLowerCase()] = e.key; });
+    Array.from(fileList).forEach(file => {
+      const m = file.name.toLowerCase().match(/^(.*)\.(webp|png|jpe?g)$/);
+      if (!m) return;
+      const k = map[m[1]];
+      if (!k) return;
+      urls[k] = URL.createObjectURL(file);
+      status[k] = 'loaded';
+      format[k] = '本地预览';
+      matched++;
+    });
+    updateAssetDot();
+    renderAll();
+    if (board && !board.busy) { renderBoardHUD(); renderGrid(); }
+    return matched;
+  }
+
+  return {
+    startFirstScreen, promote, preloadAll, loadLocalFiles,
+    setModalOpen: v => { modalOpen = !!v; },
+    get: k => urls[k] || null,
+    getStatus: k => status[k] || 'idle',
+    getFormat: k => format[k] || '',
+    countLoaded: () => ASSET_MANIFEST.filter(e => status[e.key] === 'loaded').length
+  };
+})();
+
+function updateAssetDot() {
+  const dot = document.getElementById('asset-dot');
+  if (dot) dot.classList.toggle('ready', AssetManager.countLoaded() === ASSET_MANIFEST.length);
+}
+
+/* ============================================================================
+   5. WEB AUDIO SYNTH (iOS SAFARI UNLOCK)
+   ============================================================================ */
+const Sound = (() => {
+  let ctx = null, muted = !!state.muted;
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  }
+  const unlock = () => ensure();
+  window.addEventListener('touchstart', unlock, { passive: true, once: true });
+  window.addEventListener('pointerdown', unlock, { passive: true, once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  });
+  function tone(freq, type = 'sine', dur = 0.11, vol = 0.09, delay = 0) {
+    if (muted) return;
+    ensure();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  return {
+    setMuted: v => { muted = !!v; },
+    tap: () => tone(587, 'sine', 0.07, 0.08),
+    pop: (c = 1) => { const b = 440 + Math.min(c, 8) * 60; tone(b, 'triangle', 0.1, 0.11); tone(b * 1.25, 'sine', 0.11, 0.07, 0.03); },
+    special: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 'triangle', 0.15, 0.12, i * 0.05)),
+    invalid: () => { tone(220, 'sawtooth', 0.08, 0.05); tone(180, 'sawtooth', 0.09, 0.05, 0.06); },
+    gacha: r => {
+      if (r === 'SSR') [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 'triangle', 0.22, 0.13, i * 0.07));
+      else if (r === 'SR') [440, 554, 659, 880].forEach((f, i) => tone(f, 'sine', 0.16, 0.11, i * 0.06));
+      else { tone(523, 'sine', 0.11, 0.09); tone(659, 'sine', 0.13, 0.09, 0.06); }
+    },
+    win: () => [523, 659, 784, 1046, 1175].forEach((f, i) => tone(f, 'triangle', 0.22, 0.12, i * 0.08)),
+    lose: () => [392, 349, 311, 261].forEach((f, i) => tone(f, 'sine', 0.19, 0.09, i * 0.09))
+  };
+})();
+
+/* ============================================================================
+   6. SVG FALLBACKS & FULL-SET CHARACTER RENDERER (NO PAPER-DOLL LAYERING)
+   ============================================================================ */
+function partFallbackSVG(partId) {
+  const it = ITEMS[partId];
+  if (!it) return '';
+  const pal = {
+    classic: '#8a552f', pajama: '#9fd4fa', strawberry: '#f47b96', sakura: '#f7b2c6',
+    raincoat: '#ffd84d', barista: '#3c3431', starry: '#59489d', christmas: '#d63b3e'
+  }[it.set] || '#fce588';
+
+  if (it.slot === 'hat') {
+    return `<svg viewBox="0 0 100 60"><ellipse cx="50" cy="36" rx="34" ry="15" fill="${pal}" stroke="#6b4423" stroke-width="5"/><circle cx="50" cy="18" r="7" fill="${it.set === 'christmas' || it.set === 'strawberry' ? '#fffdf8' : pal}" stroke="#6b4423" stroke-width="4"/></svg>`;
+  }
+  if (it.slot === 'outfit') {
+    return `<svg viewBox="0 0 100 80"><path d="M22 14 Q50 28 78 14 L88 68 Q50 78 12 68 Z" fill="${pal}" stroke="#6b4423" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="40" r="7" fill="#fff5d6" stroke="#6b4423" stroke-width="3.5"/></svg>`;
+  }
+  return `<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="26" fill="${pal}" stroke="#6b4423" stroke-width="5"/><circle cx="32" cy="32" r="7" fill="#fff" opacity="0.55"/></svg>`;
+}
+
+function purinBaseFallbackSVG() {
+  return `<svg class="char-img" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="100" cy="183" rx="54" ry="9" fill="rgba(107,68,35,0.12)"/>
+    <path d="M62 48 C34 56 19 80 28 94 C36 105 53 96 58 78 Z" fill="#fce588" stroke="#6b4423" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M138 48 C166 56 181 80 172 94 C164 105 147 96 142 78 Z" fill="#fce588" stroke="#6b4423" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M55 99 C40 108 33 125 41 131 C49 136 56 125 58 116" fill="#fce588" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/>
+    <path d="M145 99 C160 108 167 125 159 131 C151 136 144 125 142 116" fill="#fce588" stroke="#6b4423" stroke-width="4" stroke-linecap="round"/>
+    <path d="M100 32 C72 32 54 52 54 84 C54 96 48 112 48 134 C48 160 60 167 62 175 C64 183 80 183 83 173 L85 170 L115 170 L117 173 C120 183 136 183 138 175 C140 167 152 160 152 134 C152 112 146 96 146 84 C146 52 128 32 100 32 Z" fill="#fce588" stroke="#6b4423" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="67" cy="80" rx="9" ry="5.5" fill="#f9b2b2" opacity="0.68"/>
+    <ellipse cx="133" cy="80" rx="9" ry="5.5" fill="#f9b2b2" opacity="0.68"/>
+    <circle cx="76" cy="72" r="4.2" fill="#4e2f16"/>
+    <circle cx="124" cy="72" r="4.2" fill="#4e2f16"/>
+    <path d="M96 74 Q100 72 104 74 Q102 79 100 79 Q98 79 96 74 Z" fill="#4e2f16"/>
+    <path d="M90 83 Q95 88.5 100 82 Q105 88.5 110 83" fill="none" stroke="#4e2f16" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function muffinFallbackSVG() {
+  return `<svg class="char-img" viewBox="0 0 90 90">
+    <circle cx="26" cy="31" r="8" fill="#c68b59" stroke="#6b4423" stroke-width="3.2"/>
+    <circle cx="64" cy="31" r="8" fill="#c68b59" stroke="#6b4423" stroke-width="3.2"/>
+    <path d="M22 52 C20 30 32 22 45 22 C58 22 70 30 68 52 C70 68 62 78 45 78 C28 78 20 68 22 52 Z" fill="#fffdf8" stroke="#6b4423" stroke-width="3.4"/>
+    <path d="M47 22.5 C59 23 68 31 67 42 C61 42 54 38 49 32 Z" fill="#c68b59"/>
+    <circle cx="36" cy="44" r="2.8" fill="#4e2f16"/><circle cx="54" cy="44" r="2.8" fill="#4e2f16"/>
+    <path d="M41 47 Q43 50 45 47 Q47 50 49 47" fill="none" stroke="#4e2f16" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function renderRoomFallbackSVG(id) {
+  const p = {
+    default:    ['#fff6df', '#ebd0a7', '#fff0f4'],
+    pajama:     ['#2a1e5c', '#312e81', '#4c1d95'],
+    strawberry: ['#ffe8ef', '#f3d6b3', '#ffe0eb'],
+    sakura:     ['#d8f1ff', '#bce8a8', '#fff0f5'],
+    barista:    ['#efe0cc', '#c99666', '#f5e6cc'],
+    christmas:  ['#8b2e2e', '#b67b4c', '#fff5e1']
+  }[id] || ['#fff6df', '#ebd0a7', '#fff0f4'];
+  return `<svg viewBox="0 0 400 220" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="220" fill="${p[0]}"/>
+    <rect y="152" width="400" height="68" fill="${p[1]}" stroke="#6b4423" stroke-width="2"/>
+    <ellipse cx="195" cy="186" rx="118" ry="22" fill="${p[2]}" stroke="#f8a8bc" stroke-width="3"/>
+  </svg>`;
+}
+
+function renderTileFallbackSVG(id) {
+  const map = [
+    // 0: 布丁屁屁 (plump round yellow dog butt with tiny tail, classic brown * mark, pink blush, stubby feet)
+    `<svg viewBox="0 0 64 64" width="100%" height="100%">
+      <ellipse cx="21" cy="52" rx="7" ry="5" fill="#fce588" stroke="#6b4423" stroke-width="3"/>
+      <ellipse cx="43" cy="52" rx="7" ry="5" fill="#fce588" stroke="#6b4423" stroke-width="3"/>
+      <ellipse cx="32" cy="34" rx="22" ry="19" fill="#fce588" stroke="#6b4423" stroke-width="3.2"/>
+      <circle cx="32" cy="14" r="5.5" fill="#fce588" stroke="#6b4423" stroke-width="3"/>
+      <ellipse cx="17" cy="36" rx="4.6" ry="2.8" fill="#f9b2b2" opacity="0.75"/>
+      <ellipse cx="47" cy="36" rx="4.6" ry="2.8" fill="#f9b2b2" opacity="0.75"/>
+      <path d="M32 29 V39 M27.5 31.5 L36.5 36.5 M36.5 31.5 L27.5 36.5" stroke="#6b4423" stroke-width="2.8" stroke-linecap="round"/>
+    </svg>`,
+    // 1: 焦糖布丁
+    `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M12 50 L18 19 Q32 13 46 19 L52 50 Q32 55 12 50 Z" fill="#fce588" stroke="#6b4423" stroke-width="3"/><path d="M18 19 Q32 13 46 19 L48 28 Q32 24 16 28 Z" fill="#7a4420"/></svg>`,
+    // 2: 棕色贝雷帽
+    `<svg viewBox="0 0 64 64" width="100%" height="100%"><ellipse cx="32" cy="38" rx="22" ry="12" fill="#8a552f" stroke="#4e2f16" stroke-width="3"/><path d="M32 26 Q34 18 39 18" fill="none" stroke="#4e2f16" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+    // 3: 甜草莓
+    `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 55 C14 48 12 25 22 19 C28 16 36 16 42 19 C52 25 50 48 32 55 Z" fill="#ff6b8b" stroke="#6b4423" stroke-width="3"/><path d="M21 19 Q32 10 43 19 L32 24 Z" fill="#74c365" stroke="#6b4423" stroke-width="2.2"/></svg>`,
+    // 4: 奶油杯
+    `<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M16 28 H46 L43 51 Q31 55 19 51 Z" fill="#fff" stroke="#6b4423" stroke-width="3"/><path d="M19 28 C19 16 43 16 43 28 Z" fill="#fff5e1" stroke="#6b4423" stroke-width="2.6"/></svg>`,
+    // 5: 仓鼠马芬
+    `<svg viewBox="0 0 64 64" width="100%" height="100%"><circle cx="19" cy="21" r="6" fill="#c68b59" stroke="#6b4423" stroke-width="2.6"/><circle cx="45" cy="21" r="6" fill="#c68b59" stroke="#6b4423" stroke-width="2.6"/><circle cx="32" cy="36" r="18" fill="#fffdf8" stroke="#6b4423" stroke-width="3"/><circle cx="26" cy="34" r="2.2" fill="#4e2f16"/><circle cx="38" cy="34" r="2.2" fill="#4e2f16"/></svg>`
+  ];
+  return map[id] || map[0];
+}
+
+function renderRainbowSVG() {
+  return `<svg viewBox="0 0 64 64" width="100%" height="100%"><defs><radialGradient id="rbOrb" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff"/><stop offset="40%" stop-color="#fce588"/><stop offset="72%" stop-color="#f8a8bc"/><stop offset="100%" stop-color="#9b72ff"/></radialGradient></defs><circle cx="32" cy="32" r="24" fill="url(#rbOrb)" stroke="#6b4423" stroke-width="3"/><text x="32" y="39" text-anchor="middle" font-size="18">🌈</text></svg>`;
+}
+
+function renderItemIcon(partId) {
+  const img = AssetManager.get(partId);
+  if (img) return `<img draggable="false" src="${img}" alt="${ITEMS[partId]?.name || partId}" />`;
+  return partFallbackSVG(partId);
+}
+
+function renderPurinCharacter() {
+  const setId = state.wornSetId && isSetComplete(state.wornSetId) ? state.wornSetId : null;
+  const setImg = setId ? AssetManager.get(`set_${setId}`) : null;
+  const baseImg = AssetManager.get('purin_base');
+
+  let inner = '';
+  if (setImg) {
+    inner = `<img class="char-img" draggable="false" src="${setImg}" alt="${SETS[setId].name}" />`;
+  } else if (baseImg) {
+    inner = `<img class="char-img" draggable="false" src="${baseImg}" alt="布丁狗素体" />`;
+  } else {
+    inner = purinBaseFallbackSVG();
+  }
+
+  let ambient = '';
+  if (setId === 'barista') {
+    ambient = `<div class="ambient-fx"><div class="fx-steam"></div><div class="fx-steam s2"></div></div>`;
+  } else if (setId === 'starry') {
+    ambient = `<div class="ambient-fx"><div class="fx-star" style="left:6%;top:18%;">✨</div><div class="fx-star" style="right:8%;top:14%;animation-delay:0.8s;">⭐</div></div>`;
+  } else if (setId === 'christmas') {
+    ambient = `<div class="ambient-fx"><div class="fx-star" style="left:6%;top:16%;">❄️</div><div class="fx-star" style="right:8%;top:22%;animation-delay:0.7s;">🎄</div></div>`;
+  }
+  return `<div class="char-actor">${inner}${ambient}</div>`;
+}
+
+function renderMuffinActor() {
+  const img = AssetManager.get('muffin');
+  return `<div class="muffin-actor">${img ? `<img class="char-img" draggable="false" src="${img}" alt="仓鼠马芬" />` : muffinFallbackSVG()}</div>`;
+}
+
+function renderRoomLayer(roomId) {
+  const img = AssetManager.get(`room_${roomId}`);
+  const base = img ? `<img draggable="false" src="${img}" alt="${roomId}" />` : renderRoomFallbackSVG(roomId);
+  const showSnow = roomId === 'christmas' || state.wornSetId === 'christmas';
+  if (!showSnow) return base;
+  const flakes = Array.from({ length: 14 }, (_, i) => {
+    const left = (i * 7.3 + 4) % 96;
+    const dur = (3.4 + (i % 5) * 0.7).toFixed(1);
+    const delay = (-(i * 0.45)).toFixed(2);
+    const size = 5 + (i % 3) * 2;
+    return `<span class="fx-snow" style="left:${left}%;width:${size}px;height:${size}px;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
+  }).join('');
+  return `${base}<div class="room-snow-layer">${flakes}</div>`;
+}
+
+function renderTileVisual(tileId, special = null) {
+  if (special === 'rainbow') return renderRainbowSVG();
+  const t = TILES[tileId];
+  const img = t ? AssetManager.get(`tile_${t.key}`) : null;
+  return img ? `<img draggable="false" src="${img}" alt="${t.name}" />` : renderTileFallbackSVG(tileId);
+}
+
+function renderGachaMachineVisual() {
+  const img = AssetManager.get('gacha_machine');
+  const inner = img
+    ? `<img class="gacha-machine-img" draggable="false" src="${img}" alt="布丁甜蜜扭蛋机" />`
+    : `<svg class="gacha-machine-img" viewBox="0 0 200 210">
+        <rect x="42" y="114" width="116" height="82" rx="18" fill="#fce588" stroke="#6b4423" stroke-width="4"/>
+        <rect x="56" y="132" width="44" height="44" rx="10" fill="#fffdf5" stroke="#6b4423" stroke-width="3"/>
+        <circle cx="130" cy="154" r="18" fill="#f8a8bc" stroke="#6b4423" stroke-width="3.2"/>
+        <rect x="116" y="150" width="28" height="8" rx="4" fill="#fff" stroke="#6b4423" stroke-width="2.5"/>
+        <circle cx="100" cy="74" r="56" fill="#fff" opacity="0.92" stroke="#6b4423" stroke-width="4"/>
+        <circle cx="76" cy="86" r="15" fill="#f8a8bc" stroke="#6b4423" stroke-width="2.5"/>
+        <circle cx="106" cy="92" r="15" fill="#bce3ff" stroke="#6b4423" stroke-width="2.5"/>
+        <circle cx="126" cy="78" r="15" fill="#fce588" stroke="#6b4423" stroke-width="2.5"/>
+        <circle cx="92" cy="64" r="15" fill="#dfc4ff" stroke="#6b4423" stroke-width="2.5"/>
+        <ellipse cx="100" cy="20" rx="34" ry="11" fill="#6b4423" stroke="#4e2f16" stroke-width="3"/>
+      </svg>`;
+  return `<div class="gacha-machine-wrap" id="gacha-machine-wrap" onclick="doGacha(1)">
+    ${inner}
+    <span class="gacha-sparkle" style="left:10%;top:14%;">✨</span>
+    <span class="gacha-sparkle" style="right:10%;top:18%;animation-delay:0.08s;">⭐</span>
+    <span class="gacha-sparkle" style="left:16%;bottom:20%;animation-delay:0.14s;">💖</span>
+  </div>`;
+}
+
+/* ============================================================================
+   7. COMPLETE 7x6 MATCH-3 ENGINE
+   ============================================================================ */
+const ROWS = 6, COLS = 7;
+
+function initLevelBoard(lvId, notify = false) {
+  const lv = LEVELS.find(l => l.id === lvId) || LEVELS[0];
+  const skillSet = state.activeSkillSet || 'classic';
+  const extraMoves = skillSet === 'classic' ? 2 : (skillSet === 'starry' ? 3 : 0);
+
+  board = {
+    lv,
+    grid: [],
+    ice: Array.from({ length: ROWS }, () => Array(COLS).fill(0)),
+    moves: lv.moves + extraMoves,
+    score: 0,
+    goals: lv.goals.map(g => ({ ...g, rem: g.count })),
+    selected: null,
+    busy: false,
+    matchCount: 0,
+    sakuraUsed: false,
+    xmasBlessUsed: 0
+  };
+
+  (lv.ice || []).forEach(([r, c, hp]) => {
+    if (r >= 0 && r < ROWS && c >= 0 && c < COLS) board.ice[r][c] = hp;
+  });
+
+  for (let r = 0; r < ROWS; r++) {
+    const row = [];
+    for (let c = 0; c < COLS; c++) {
+      let type = 0, tries = 0;
+      do {
+        type = Math.floor(Math.random() * TILES.length);
+        tries++;
+      } while (
+        tries < 20 &&
+        ((c >= 2 && row[c - 1].type === type && row[c - 2].type === type) ||
+         (r >= 2 && board.grid[r - 1][c].type === type && board.grid[r - 2][c].type === type))
+      );
+      row.push({ type, special: null, drop: false });
+    }
+    board.grid.push(row);
+  }
+
+  const spawnSpecial = sp => {
+    for (let i = 0; i < 40; i++) {
+      const r = Math.floor(Math.random() * ROWS), c = Math.floor(Math.random() * COLS);
+      if (!board.grid[r][c].special) { board.grid[r][c].special = sp; return; }
+    }
+  };
+  if (skillSet === 'strawberry') spawnSpecial(Math.random() < 0.5 ? 'h' : 'v');
+  if (skillSet === 'barista') spawnSpecial('rainbow');
+  if (skillSet === 'starry') { spawnSpecial('h'); spawnSpecial('bomb'); }
+  if (skillSet === 'christmas') { spawnSpecial('bomb'); spawnSpecial(Math.random() < 0.5 ? 'h' : 'v'); }
+
+  if (!findValidMove()) shuffleBoard(false);
+  renderBoardHUD();
+  renderGrid();
+  resetHint();
+  if (notify) showToast(`第 ${lv.id} 关开始！`);
+}
+
+function renderBoardHUD() {
+  if (!board) return;
+  document.getElementById('board-stage-title').textContent = `第${board.lv.id}关：${board.lv.name}`;
+  document.getElementById('hud-level-text').textContent = `第${board.lv.id}关`;
+  document.getElementById('btn-prev-stage').disabled = board.lv.id <= 1;
+  document.getElementById('btn-next-stage').disabled = board.lv.id >= state.maxUnlockedLevel;
+
+  const movesBox = document.getElementById('board-moves-box');
+  document.getElementById('board-moves-num').textContent = board.moves;
+  movesBox.classList.toggle('low', board.moves <= 5);
+
+  const chipHtml = g => {
+    const done = g.rem <= 0;
+    const ico = g.type === 'ice' ? '🧊' : renderTileVisual(g.tileId);
+    return `<div class="goal-chip ${done ? 'done' : ''}">${ico}<span>${done ? '✓' : g.rem}</span></div>`;
+  };
+  const mid = Math.ceil(board.goals.length / 2);
+  document.getElementById('board-goals-left').innerHTML = board.goals.slice(0, mid).map(chipHtml).join('');
+  document.getElementById('board-goals-right').innerHTML = board.goals.slice(mid).map(chipHtml).join('');
+}
+
+function renderGrid() {
+  const el = document.getElementById('m3-grid');
+  if (!el || !board) return;
+  let html = '';
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cell = board.grid[r][c];
+      const iceHp = board.ice[r][c];
+      const sel = board.selected && board.selected.r === r && board.selected.c === c;
+      const spCls = cell?.special === 'h' ? 'sp-h' : cell?.special === 'v' ? 'sp-v' : cell?.special === 'bomb' ? 'sp-bomb' : '';
+      const dropCls = cell?.drop ? 'dropping' : '';
+      html += `<div class="m3-cell ${sel ? 'selected' : ''}" data-r="${r}" data-c="${c}">
+        ${cell ? `<div class="tile-inner ${spCls} ${dropCls}">${renderTileVisual(cell.type, cell.special)}</div>` : ''}
+        ${iceHp > 0 ? `<div class="ice-layer hp-${Math.min(2, iceHp)}"></div>` : ''}
+      </div>`;
+      if (cell) cell.drop = false;
+    }
+  }
+  el.innerHTML = html;
+}
+
+function findMatches() {
+  const hGroups = [], vGroups = [];
+  for (let r = 0; r < ROWS; r++) {
+    let c = 0;
+    while (c < COLS) {
+      const t = board.grid[r][c]?.special === 'rainbow' ? -1 : board.grid[r][c]?.type;
+      if (t == null || t < 0) { c++; continue; }
+      let e = c + 1;
+      while (e < COLS && board.grid[r][e]?.special !== 'rainbow' && board.grid[r][e]?.type === t) e++;
+      if (e - c >= 3) {
+        const cells = []; for (let k = c; k < e; k++) cells.push([r, k]);
+        hGroups.push({ type: t, cells, dir: 'h' });
+      }
+      c = e;
+    }
+  }
+  for (let c = 0; c < COLS; c++) {
+    let r = 0;
+    while (r < ROWS) {
+      const t = board.grid[r][c]?.special === 'rainbow' ? -1 : board.grid[r][c]?.type;
+      if (t == null || t < 0) { r++; continue; }
+      let e = r + 1;
+      while (e < ROWS && board.grid[e][c]?.special !== 'rainbow' && board.grid[e][c]?.type === t) e++;
+      if (e - r >= 3) {
+        const cells = []; for (let k = r; k < e; k++) cells.push([k, c]);
+        vGroups.push({ type: t, cells, dir: 'v' });
+      }
+      r = e;
+    }
+  }
+  const all = [...hGroups, ...vGroups];
+  const merged = [];
+  const used = new Set();
+  for (let i = 0; i < all.length; i++) {
+    if (used.has(i)) continue;
+    const base = all[i];
+    const map = new Map();
+    base.cells.forEach(([r, c]) => map.set(`${r},${c}`, [r, c]));
+    let isLT = false;
+    used.add(i);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let j = 0; j < all.length; j++) {
+        if (used.has(j) || all[j].type !== base.type) continue;
+        if (all[j].cells.some(([r, c]) => map.has(`${r},${c}`))) {
+          used.add(j); isLT = true; changed = true;
+          all[j].cells.forEach(([r, c]) => map.set(`${r},${c}`, [r, c]));
+        }
+      }
+    }
+    const cells = Array.from(map.values());
+    let spawn = null;
+    if (cells.length >= 5 && !isLT) spawn = 'rainbow';
+    else if (isLT) spawn = 'bomb';
+    else if (cells.length === 4) spawn = base.dir === 'h' ? 'v' : 'h';
+    merged.push({ type: base.type, cells, spawn });
+  }
+  return merged;
+}
+
+function findValidMove() {
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const a = board.grid[r][c]; if (!a) continue;
+    for (const [dr, dc] of [[0, 1], [1, 0]]) {
+      const nr = r + dr, nc = c + dc; if (nr >= ROWS || nc >= COLS) continue;
+      const b = board.grid[nr][nc]; if (!b) continue;
+      if ((a.special && b.special) || a.special === 'rainbow' || b.special === 'rainbow') return [[r, c], [nr, nc]];
+      board.grid[r][c] = b; board.grid[nr][nc] = a;
+      const ok = findMatches().length > 0;
+      board.grid[r][c] = a; board.grid[nr][nc] = b;
+      if (ok) return [[r, c], [nr, nc]];
+    }
+  }
+  return null;
+}
+
+function shuffleBoard(notify = true) {
+  const arr = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (board.grid[r][c]) arr.push(board.grid[r][c].type);
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  let idx = 0;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (board.grid[r][c]) board.grid[r][c].type = arr[idx++];
+  if (notify) { showToast('没有可消除步数，已自动洗牌 🔀'); renderGrid(); }
+}
+
+const delay = ms => new Promise(res => setTimeout(res, ms));
+
+async function attemptSwap(r1, c1, r2, c2) {
+  if (!board || board.busy) return;
+  clearHint();
+  const a = board.grid[r1][c1], b = board.grid[r2][c2];
+  if (!a || !b) return;
+  board.busy = true;
+
+  board.grid[r1][c1] = b; board.grid[r2][c2] = a;
+  renderGrid();
+  await delay(110);
+
+  if ((a.special && b.special) || a.special === 'rainbow' || b.special === 'rainbow') {
+    board.moves--;
+    Sound.special();
+    const toClear = new Set();
+    if (a.special === 'rainbow' && b.special === 'rainbow') {
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) toClear.add(`${r},${c}`);
+      showComboText('🌈 全屏超级清除！');
+    } else if (a.special === 'rainbow' || b.special === 'rainbow') {
+      const other = a.special === 'rainbow' ? b : a;
+      toClear.add(`${r1},${c1}`); toClear.add(`${r2},${c2}`);
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (board.grid[r][c]?.type === other.type) toClear.add(`${r},${c}`);
+      }
+      showComboText('🌈 彩虹大消除！');
+    } else {
+      for (let c = 0; c < COLS; c++) toClear.add(`${r2},${c}`);
+      for (let r = 0; r < ROWS; r++) toClear.add(`${r},${c2}`);
+      spawnBeam('h', r2); spawnBeam('v', c2);
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const nr = r2 + dr, nc = c2 + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) toClear.add(`${nr},${nc}`);
+      }
+      showComboText('💥 特效大爆炸！');
+    }
+    await executeClear(toClear, []);
+    await resolveCascades(1);
+    finishMove();
+    return;
+  }
+
+  const matches = findMatches();
+  if (!matches.length) {
+    Sound.invalid();
+    const gridEl = document.getElementById('m3-grid');
+    [gridEl.querySelector(`.m3-cell[data-r="${r1}"][data-c="${c1}"]`), gridEl.querySelector(`.m3-cell[data-r="${r2}"][data-c="${c2}"]`)]
+      .forEach(el => { if (el) el.classList.add('invalid-shake'); });
+    await delay(180);
+    board.grid[r1][c1] = a; board.grid[r2][c2] = b;
+    renderGrid();
+    board.busy = false;
+    resetHint();
+    return;
+  }
+
+  board.moves--;
+  await resolveCascades(0, { r: r2, c: c2 });
+  finishMove();
+}
+
+async function resolveCascades(startCombo = 0, focus = null) {
+  let combo = startCombo;
+  while (true) {
+    const matches = findMatches();
+    if (!matches.length) break;
+    combo++;
+    board.matchCount++;
+    Sound.pop(combo);
+
+    const toClear = new Set();
+    const spawns = [];
+    matches.forEach(m => {
+      m.cells.forEach(([r, c]) => toClear.add(`${r},${c}`));
+      if (m.spawn) {
+        let anchor = m.cells[Math.floor(m.cells.length / 2)];
+        if (focus && m.cells.some(([r, c]) => r === focus.r && c === focus.c)) anchor = [focus.r, focus.c];
+        spawns.push({ r: anchor[0], c: anchor[1], type: m.type, special: m.spawn });
+      }
+    });
+
+    if (combo >= 2) {
+      showComboText(`✨ 连消 ×${combo}!`);
+      cheerCharacters(combo >= 3 ? '太棒啦！布丁屁屁为你跳舞！🎉' : '好厉害呀，继续连消！♥');
+    }
+
+    if (state.activeSkillSet === 'raincoat' && board.matchCount % 5 === 0) {
+      outer: for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (board.ice[r][c] > 0) { toClear.add(`${r},${c}`); showToast('☔ 小黄鸭助消除！'); break outer; }
+      }
+    }
+
+    if (state.activeSkillSet === 'christmas' && board.xmasBlessUsed < 3 && Math.random() < 0.14) {
+      board.xmasBlessUsed++;
+      board.moves++;
+      showToast('🎄 圣诞祝福：步数 +1！');
+    }
+
+    await executeClear(toClear, spawns);
+    focus = null;
+  }
+}
+
+async function executeClear(toClear, spawns) {
+  const queue = Array.from(toClear);
+  const processed = new Set();
+  while (queue.length) {
+    const key = queue.shift();
+    if (processed.has(key)) continue;
+    processed.add(key);
+    const [r, c] = key.split(',').map(Number);
+    const cell = board.grid[r]?.[c];
+    if (!cell || !cell.special) continue;
+    if (cell.special === 'h') {
+      spawnBeam('h', r);
+      for (let cc = 0; cc < COLS; cc++) { const k = `${r},${cc}`; if (!toClear.has(k)) { toClear.add(k); queue.push(k); } }
+    } else if (cell.special === 'v') {
+      spawnBeam('v', c);
+      for (let rr = 0; rr < ROWS; rr++) { const k = `${rr},${c}`; if (!toClear.has(k)) { toClear.add(k); queue.push(k); } }
+    } else if (cell.special === 'bomb') {
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+          const k = `${nr},${nc}`; if (!toClear.has(k)) { toClear.add(k); queue.push(k); }
+        }
+      }
+    }
+  }
+
+  const gridEl = document.getElementById('m3-grid');
+  toClear.forEach(k => {
+    const [r, c] = k.split(',').map(Number);
+    const inner = gridEl.querySelector(`.m3-cell[data-r="${r}"][data-c="${c}"] .tile-inner`);
+    if (inner) inner.classList.add('popping');
+    spawnSparks(r, c);
+  });
+  await delay(140);
+
+  toClear.forEach(k => {
+    const [r, c] = k.split(',').map(Number);
+    const cell = board.grid[r][c];
+    if (cell) {
+      board.score += 45;
+      board.goals.forEach(g => { if (g.type === 'tile' && g.tileId === cell.type && g.rem > 0) g.rem--; });
+    }
+    if (board.ice[r][c] > 0) {
+      board.ice[r][c]--;
+      board.score += 80;
+      if (board.ice[r][c] === 0) {
+        board.goals.forEach(g => { if (g.type === 'ice' && g.rem > 0) g.rem--; });
+      }
+    }
+    board.grid[r][c] = null;
+  });
+
+  spawns.forEach(s => {
+    board.grid[s.r][s.c] = { type: s.type, special: s.special, drop: false };
+  });
+
+  for (let c = 0; c < COLS; c++) {
+    let write = ROWS - 1;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      if (board.grid[r][c]) {
+        if (write !== r) {
+          board.grid[write][c] = board.grid[r][c];
+          board.grid[write][c].drop = true;
+          board.grid[r][c] = null;
+        }
+        write--;
+      }
+    }
+    for (let r = write; r >= 0; r--) {
+      board.grid[r][c] = { type: Math.floor(Math.random() * TILES.length), special: null, drop: true };
+    }
+  }
+  renderBoardHUD();
+  renderGrid();
+  await delay(170);
+}
+
+function finishMove() {
+  board.busy = false;
+  renderBoardHUD();
+  const won = board.goals.every(g => g.rem <= 0);
+  if (won) { handleWin(); return; }
+  if (board.moves <= 0) {
+    if (state.activeSkillSet === 'sakura' && !board.sakuraUsed) {
+      board.sakuraUsed = true;
+      board.moves += 3;
+      renderBoardHUD();
+      Sound.special();
+      showToast('🌸 樱花幸运续命：免费 +3 步！');
+      resetHint();
+      return;
+    }
+    handleLose();
+    return;
+  }
+  if (!findValidMove()) shuffleBoard(true);
+  resetHint();
+}
+
+function handleWin() {
+  clearHint(); Sound.win();
+  const lv = board.lv;
+  const finalScore = board.score + board.moves * 150;
+  const stars = finalScore >= lv.starScores[2] ? 3 : (finalScore >= lv.starScores[1] ? 2 : 1);
+  const firstClear = !state.levelStars[lv.id];
+  const bonusPct = state.activeSkillSet === 'christmas' ? 30 : (state.activeSkillSet === 'barista' ? 25 : (state.activeSkillSet === 'pajama' ? 15 : 0));
+  const reward = Math.round((lv.coins + (firstClear ? 80 : 0) + board.moves * 10) * (1 + bonusPct / 100));
+
+  state.coins += reward;
+  if (!state.levelStars[lv.id] || stars > state.levelStars[lv.id]) state.levelStars[lv.id] = stars;
+  if (lv.id >= state.maxUnlockedLevel && lv.id < LEVELS.length) state.maxUnlockedLevel = lv.id + 1;
+
+  let unlockedMsg = '';
+  if (firstClear && lv.unlockRoom) {
+    const r = ROOMS.find(x => x.id === lv.unlockRoom);
+    if (r) unlockedMsg = `<div style="margin-top:6px;padding:5px 8px;background:#fff5d6;border:1.5px solid #e3c295;border-radius:10px;font-size:12px;font-weight:900;">🎉 解锁新房间：${r.icon} ${r.name}</div>`;
+  }
+  saveState(); updateHUD();
+  const nextLv = Math.min(LEVELS.length, lv.id + 1);
+  showModal(`
+    <div style="font-size:30px;">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <div style="font-size:19px;font-weight:900;margin:4px 0;">第 ${lv.id} 关 通关啦！</div>
+    <div style="font-size:12.5px;color:var(--ink-soft);font-weight:800;">得分 ${finalScore} · 获得 🪙 <b>+${reward}</b> 布丁币${firstClear ? '（含首通+80）' : ''}</div>
+    ${unlockedMsg}
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
+      <button class="btn-cream" onclick="closeModal();initLevelBoard(${lv.id},false);">再玩一次</button>
+      <button class="btn-gold" onclick="closeModal();state.currentLevel=${nextLv};saveState();initLevelBoard(${nextLv},true);">${lv.id < LEVELS.length ? '下一关 ▸' : '回到本关'}</button>
+    </div>
+  `);
+}
+
+function handleLose() {
+  clearHint(); Sound.lose();
+  showModal(`
+    <div style="font-size:34px;margin-bottom:4px;">🍮</div>
+    <div style="font-size:18px;font-weight:900;margin-bottom:6px;">差一点点就过关啦！</div>
+    <p style="font-size:12px;color:var(--ink-soft);margin-bottom:14px;">可以去衣橱换一套技能更强的套装再来挑战哦~</p>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn-cream" onclick="closeModal();switchTab('wardrobe','skill');">换技能</button>
+      <button class="btn-gold" onclick="closeModal();initLevelBoard(${board.lv.id},true);">重新挑战</button>
+    </div>
+  `);
+}
+
+function clearHint() {
+  clearTimeout(hintTimer);
+  const el = document.getElementById('m3-grid');
+  if (el) el.querySelectorAll('.m3-cell.hint').forEach(x => x.classList.remove('hint'));
+}
+function resetHint() {
+  clearHint();
+  hintTimer = setTimeout(() => {
+    if (!board || board.busy || activeTab !== 'play') return;
+    const mv = findValidMove(); if (!mv) return;
+    const el = document.getElementById('m3-grid');
+    mv.forEach(([r, c]) => { const node = el.querySelector(`.m3-cell[data-r="${r}"][data-c="${c}"]`); if (node) node.classList.add('hint'); });
+  }, 5000);
+}
+
+function cheerCharacters(msg) {
+  ['#play-purin .char-actor', '#wardrobe-purin .char-actor'].forEach(sel => {
+    const p = document.querySelector(sel);
+    if (p) { p.classList.remove('happy-bounce'); void p.offsetWidth; p.classList.add('happy-bounce'); }
+  });
+  const m = document.querySelector('#play-muffin .muffin-actor');
+  if (m) { m.classList.remove('cheer'); void m.offsetWidth; m.classList.add('cheer'); }
+  if (msg) document.getElementById('play-speech').textContent = msg;
+}
+
+function spawnTapPop(containerId) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  const el = document.createElement('div');
+  el.className = 'tap-pop';
+  el.textContent = Math.random() < 0.5 ? '💖' : '⭐';
+  c.appendChild(el);
+  setTimeout(() => el.remove(), 760);
+}
+
+function spawnBeam(dir, idx) {
+  const fx = document.getElementById('fx-layer'), el = document.createElement('div');
+  el.className = 'beam-fx';
+  if (dir === 'h') { el.style.left = '0'; el.style.right = '0'; el.style.top = `calc(${(idx + 0.5) * (100 / ROWS)}% - 9px)`; el.style.height = '18px'; }
+  else { el.style.top = '0'; el.style.bottom = '0'; el.style.left = `calc(${(idx + 0.5) * (100 / COLS)}% - 9px)`; el.style.width = '18px'; }
+  fx.appendChild(el); setTimeout(() => el.remove(), 320);
+}
+
+function spawnSparks(r, c) {
+  const fx = document.getElementById('fx-layer');
+  const cx = (c + 0.5) * (100 / COLS), cy = (r + 0.5) * (100 / ROWS);
+  const cols = ['#fce588', '#f8a8bc', '#bce3ff', '#dfc4ff', '#fff'];
+  for (let i = 0; i < 4; i++) {
+    const s = document.createElement('div'); s.className = 'spark';
+    s.style.left = `${cx}%`; s.style.top = `${cy}%`; s.style.background = cols[i % cols.length];
+    const a = Math.random() * Math.PI * 2, d = 14 + Math.random() * 18;
+    s.style.setProperty('--dx', `${Math.cos(a) * d}px`); s.style.setProperty('--dy', `${Math.sin(a) * d}px`);
+    fx.appendChild(s); setTimeout(() => s.remove(), 440);
+  }
+}
+
+function showComboText(txt) {
+  const fx = document.getElementById('fx-layer'), el = document.createElement('div');
+  el.className = 'combo-badge'; el.textContent = txt; fx.appendChild(el); setTimeout(() => el.remove(), 920);
+}
+
+/* ============================================================================
+   8. UI VIEWS: ROOM, DIRECTION-3 WARDROBE, GACHA, SHOP, ALBUM, LEVEL DRAWER
+   ============================================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function showModal(html) {
+  document.getElementById('modal-box').innerHTML = html;
+  document.getElementById('modal-backdrop').classList.add('show');
+}
+window.closeModal = function() {
+  AssetManager.setModalOpen(false);
+  document.getElementById('modal-backdrop').classList.remove('show');
+};
+
+window.switchTab = function(tabName, sub = null) {
+  Sound.tap();
+  activeTab = tabName;
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${tabName}`));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+
+  // Tier 2 on-demand promotions
+  if (tabName === 'wardrobe') {
+    AssetManager.promote(['purin_base', 'muffin', `room_${state.activeRoom}`, ...Object.keys(SETS).map(id => `set_${id}`), ...Object.keys(ITEMS)]);
+    if (sub) {
+      wardrobeSub = sub;
+      document.querySelectorAll('#wardrobe-tabs .sub-tab').forEach(b => b.classList.toggle('active', b.dataset.wtab === sub));
+    }
+  }
+  if (tabName === 'gacha') {
+    AssetManager.promote(['gacha_machine', ...Object.keys(ITEMS)]);
+  }
+  if (tabName === 'shop') {
+    AssetManager.promote(Object.keys(ITEMS));
+  }
+  if (tabName === 'album') {
+    AssetManager.promote([...Object.keys(SETS).map(id => `set_${id}`), ...Object.keys(ITEMS)]);
+    if (sub) {
+      albumTab = sub;
+      document.querySelectorAll('#album-tabs .sub-tab').forEach(b => b.classList.toggle('active', b.dataset.atab === sub));
+    }
+  }
+  renderAll();
+};
+
+function updateHUD() {
+  document.getElementById('hud-coins').textContent = state.coins;
+  document.getElementById('hud-stars').textContent = state.stars;
+  document.getElementById('btn-mute').textContent = state.muted ? '🔇' : '🔊';
+  document.getElementById('hud-level-text').textContent = `第${state.currentLevel}关`;
+}
+
+function renderPlayRoom() {
+  document.getElementById('play-room-bg').innerHTML = renderRoomLayer(state.activeRoom);
+  document.getElementById('play-purin').innerHTML = renderPurinCharacter();
+  document.getElementById('play-muffin').innerHTML = renderMuffinActor();
+  const sk = SETS[state.activeSkillSet] || SETS.classic;
+  document.getElementById('play-skill-pill').textContent = `⚡ ${sk.name}`;
+  const worn = state.wornSetId && SETS[state.wornSetId] ? SETS[state.wornSetId].name : '默认素体';
+  document.getElementById('play-set-pill').textContent = `✨ ${worn}`;
+}
+
+function renderWardrobe() {
+  document.getElementById('wardrobe-room-bg').innerHTML = renderRoomLayer(state.activeRoom);
+  document.getElementById('wardrobe-purin').innerHTML = renderPurinCharacter();
+  document.getElementById('wardrobe-muffin').innerHTML = renderMuffinActor();
+
+  const wornName = state.wornSetId && SETS[state.wornSetId] ? SETS[state.wornSetId].name : '默认素体';
+  document.getElementById('wardrobe-worn-badge').textContent = `✨ 当前穿戴：${wornName}`;
+
+  const body = document.getElementById('wardrobe-body');
+  if (wardrobeSub === 'sets') {
+    body.innerHTML = `<div class="set-cards-list">
+      ${Object.values(SETS).map(s => {
+        const cnt = getSetOwnedCount(s.id);
+        const done = cnt === 3;
+        const wearing = state.wornSetId === s.id;
+        const setImg = AssetManager.get(`set_${s.id}`);
+        const previewHtml = setImg ? `<img draggable="false" src="${setImg}" alt="${s.name}" />` : purinBaseFallbackSVG();
+        const slotLabels = { hat: '头饰', outfit: '服装', hand: '手持' };
+
+        const slotsHtml = s.pieces.map(pid => {
+          const it = ITEMS[pid];
+          const owned = state.ownedItems.includes(pid);
+          return `<div class="part-slot-box ${owned ? 'owned' : 'missing'}">
+            <span class="part-slot-tag ${owned ? 'ok' : 'no'}">${owned ? '✓' : '🔒'}</span>
+            <div class="part-slot-img">${renderItemIcon(pid)}</div>
+            <div class="part-slot-label">${slotLabels[it.slot]}·${it.name}</div>
+          </div>`;
+        }).join('');
+
+        return `<div class="set-card ${wearing ? 'wearing' : ''}">
+          <div class="set-card-top">
+            <div class="set-preview-box ${done ? '' : 'locked'}">
+              ${previewHtml}
+              ${done ? '' : `<span class="set-lock-badge">🔒 ${cnt}/3</span>`}
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:5px;font-weight:900;font-size:13.5px;">
+                <span class="r-pill r-${s.rarity}">${s.rarity}</span>
+                <span>${s.name}</span>
+              </div>
+              <div style="font-size:10.5px;color:var(--ink-soft);margin-top:4px;font-weight:700;line-height:1.35;">⚡ 技能：${s.skillDesc}</div>
+            </div>
+          </div>
+          <div class="part-slots-row">${slotsHtml}</div>
+          <div class="set-card-footer">
+            <span style="font-size:11px;font-weight:900;color:${done ? '#2e8b57' : 'var(--ink-soft)'};">
+              ${done ? '🎉 已集齐 3/3' : `收集进度 ${cnt}/3`}
+            </span>
+            <div style="display:flex;gap:6px;">
+              ${done
+                ? `<button class="${wearing ? 'btn-pink' : 'btn-gold'}" style="padding:6px 14px;font-size:11.5px;" onclick="wearFullSet('${s.id}')">${wearing ? '穿戴中 ✓' : '穿戴整套'}</button>`
+                : `<button class="btn-cream" style="padding:5px 10px;font-size:11px;" onclick="switchTab('gacha')">还差 ${3 - cnt} 件 · 去抽卡</button>
+                   <button class="btn-gold" style="padding:5px 10px;font-size:11px;" onclick="switchTab('shop')">⭐ 兑换</button>`
+              }
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else if (wardrobeSub === 'skill') {
+    body.innerHTML = `<div class="card-list">
+      <div style="font-size:11px;color:var(--ink-soft);font-weight:800;padding:0 4px;">💡 <b>外观与技能解耦</b>：集齐任意套装的 3 件配件即解锁该套装技能，可自由启用！</div>
+      ${Object.values(SETS).map(s => {
+        const done = isSetComplete(s.id), active = state.activeSkillSet === s.id;
+        const cnt = getSetOwnedCount(s.id);
+        return `<div class="row-card ${active ? 'active-card' : ''} ${done ? '' : 'locked'}">
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:5px;font-weight:900;font-size:13px;">
+              <span class="r-pill r-${s.rarity}">${s.rarity}</span><span>${s.name}</span>
+              <span style="font-size:10.5px;color:var(--ink-soft);">(${cnt}/3)</span>
+            </div>
+            <div style="font-size:10.5px;color:var(--ink-soft);margin-top:3px;font-weight:700;">⚡ ${s.skillDesc}</div>
+          </div>
+          <button class="${active ? 'btn-pink' : 'btn-gold'}" ${done ? '' : 'disabled'} onclick="chooseSetSkill('${s.id}')">${active ? '生效中' : (done ? '启用' : '未集齐')}</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else {
+    body.innerHTML = `<div class="card-list">
+      ${ROOMS.map(r => {
+        const unlocked = isRoomUnlocked(r.id), active = state.activeRoom === r.id;
+        return `<div class="row-card ${active ? 'active-card' : ''} ${unlocked ? '' : 'locked'}">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span style="font-size:22px;">${r.icon}</span>
+            <div>
+              <div style="font-weight:900;font-size:13px;">${r.name}</div>
+              <div style="font-size:10.5px;color:var(--ink-soft);font-weight:700;">${r.unlockLevel === 0 ? '初始解锁' : `通关第 ${r.unlockLevel} 关解锁`}</div>
+            </div>
+          </div>
+          <button class="${active ? 'btn-pink' : 'btn-gold'}" ${unlocked ? '' : 'disabled'} onclick="chooseRoom('${r.id}')">${active ? '使用中' : (unlocked ? '切换' : '🔒')}</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+}
+
+window.wearFullSet = function(setId) {
+  if (!isSetComplete(setId)) { Sound.invalid(); showToast('集齐该套装全部 3 件配件后才能穿戴哦！'); return; }
+  Sound.special();
+  state.wornSetId = setId;
+  saveState();
+  AssetManager.promote(`set_${setId}`);
+  renderAll();
+  showToast(`已换上整套「${SETS[setId].name}」✨`);
+};
+
+window.unequipToBase = function() {
+  Sound.tap();
+  state.wornSetId = null;
+  saveState();
+  AssetManager.promote('purin_base');
+  renderAll();
+  showToast('已换回默认布丁狗素体 🐾');
+};
+
+window.chooseSetSkill = function(setId) {
+  if (!isSetComplete(setId)) return;
+  Sound.special(); state.activeSkillSet = setId; saveState(); renderAll();
+  initLevelBoard(state.currentLevel, false);
+  showToast(`已启用「${SETS[setId].name}」套装技能 ⚡`);
+};
+
+window.chooseRoom = function(roomId) {
+  if (!isRoomUnlocked(roomId)) return;
+  Sound.tap(); state.activeRoom = roomId; saveState();
+  AssetManager.promote(`room_${roomId}`);
+  renderAll(); showToast('已切换主题房间 ✨');
+};
+
+/* Gacha */
+const GACHA_POOL = Object.values(ITEMS).filter(it => !it.starter);
+
+function renderGacha() {
+  document.getElementById('gacha-machine-box').innerHTML = renderGachaMachineVisual();
+  document.getElementById('gacha-pity-text').textContent = `还差 ${30 - state.pityCount}/30 抽`;
+  document.getElementById('gacha-pity-fill').style.width = `${(state.pityCount / 30) * 100}%`;
+}
+
+function rollOne(forceSRPlus = false) {
+  state.pityCount++;
+  let rarity = 'R';
+  if (state.pityCount >= 30) rarity = 'SSR';
+  else {
+    const r = Math.random();
+    if (r < 0.06) rarity = 'SSR';
+    else if (r < 0.30 || forceSRPlus) rarity = 'SR';
+  }
+  if (rarity === 'SSR') state.pityCount = 0;
+  let cands = GACHA_POOL.filter(i => i.rarity === rarity);
+  if (rarity === 'SSR') {
+    const un = cands.filter(i => !state.ownedItems.includes(i.id));
+    if (un.length) cands = un;
+  }
+  const picked = cands[Math.floor(Math.random() * cands.length)];
+  const prevCnt = getSetOwnedCount(picked.set);
+  const isNew = !state.ownedItems.includes(picked.id);
+  let dupStars = 0;
+  if (isNew) state.ownedItems.push(picked.id);
+  else { dupStars = RARITY_CFG[picked.rarity].dupStars; state.stars += dupStars; }
+  const afterCnt = getSetOwnedCount(picked.set);
+  const justCompleted = isNew && prevCnt < 3 && afterCnt === 3;
+  return { item: picked, isNew, dupStars, afterCnt, justCompleted };
+}
+
+window.doGacha = function(times) {
+  const cost = times === 10 ? 540 : 60;
+  if (state.coins < cost) { Sound.invalid(); showToast(`布丁币不足！需要 ${cost} 🪙`); return; }
+  state.coins -= cost;
+
+  const wrap = document.getElementById('gacha-machine-wrap');
+  if (wrap) { wrap.classList.remove('shaking'); void wrap.offsetWidth; wrap.classList.add('shaking'); }
+
+  const results = [];
+  let gotSRPlus = false;
+  for (let i = 0; i < times; i++) {
+    const res = rollOne(times === 10 && i === 9 && !gotSRPlus);
+    if (res.item.rarity === 'SR' || res.item.rarity === 'SSR') gotSRPlus = true;
+    results.push(res);
+  }
+  AssetManager.promote(results.map(r => r.item.id));
+  saveState(); updateHUD();
+  document.getElementById('gacha-pity-text').textContent = `还差 ${30 - state.pityCount}/30 抽`;
+  document.getElementById('gacha-pity-fill').style.width = `${(state.pityCount / 30) * 100}%`;
+
+  const best = results.some(r => r.item.rarity === 'SSR') ? 'SSR' : (results.some(r => r.item.rarity === 'SR') ? 'SR' : 'R');
+  setTimeout(() => {
+    Sound.gacha(best);
+    showModal(`
+      <div style="font-size:17px;font-weight:900;margin-bottom:4px;">${best === 'SSR' ? '🌟 金光降临！恭喜抽出 SSR！' : (best === 'SR' ? '✨ 紫光闪耀！扭蛋结果' : '🎁 扭蛋结果')}</div>
+      <div class="pull-grid ${times === 1 ? 'single' : ''}">
+        ${results.map(r => `<div class="pull-item glow-${r.item.rarity}">
+          <span class="r-pill r-${r.item.rarity}" style="position:absolute;top:4px;left:4px;">${r.item.rarity}</span>
+          ${r.isNew ? '<span class="new-pill">NEW!</span>' : ''}
+          <div class="item-thumb" style="margin:12px 0 2px;">${renderItemIcon(r.item.id)}</div>
+          <div class="item-name">${r.item.name}</div>
+          <div class="item-meta">${SETS[r.item.set].name}</div>
+          ${r.justCompleted
+            ? '<div class="complete-pill">🎉 套装已集齐！可前往衣橱穿戴</div>'
+            : `<div class="prog-pill">套装进度 ${r.afterCnt}/3</div>`
+          }
+          ${!r.isNew ? `<div class="dup-pill">重复 +${r.dupStars} ⭐</div>` : ''}
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-cream" style="flex:1;" onclick="closeModal();switchTab('wardrobe','sets');">前往衣橱 👗</button>
+        <button class="btn-gold" style="flex:1;" onclick="closeModal();renderAll();">开心收下 🍮</button>
+      </div>
+    `);
+  }, 440);
+};
+
+/* Exchange Shop */
+function renderShop() {
+  let list = Object.values(ITEMS);
+  if (shopFilter !== 'ALL') list = list.filter(i => i.rarity === shopFilter);
+  list.sort((a, b) => (state.ownedItems.includes(a.id) ? 1 : 0) - (state.ownedItems.includes(b.id) ? 1 : 0));
+  document.getElementById('shop-body').innerHTML = `
+    <div style="padding:0 12px 6px;font-size:11px;color:var(--ink-soft);font-weight:800;">⭐ 使用焦糖星星补齐缺失配件（R 15⭐ / SR 45⭐ / SSR 100⭐），集齐 3 件解锁整套！</div>
+    <div class="item-grid">
+      ${list.map(it => {
+        const owned = state.ownedItems.includes(it.id), cost = RARITY_CFG[it.rarity].shopCost;
+        return `<div class="item-card ${owned ? 'equipped' : ''}" onclick="redeemItem('${it.id}')">
+          <span class="r-pill r-${it.rarity}">${it.rarity}</span>
+          <div class="item-thumb">${renderItemIcon(it.id)}</div>
+          <div class="item-name">${it.name}</div>
+          <div class="item-meta">${SETS[it.set].name} (${getSetOwnedCount(it.set)}/3)</div>
+          <div style="margin-top:4px;font-size:10.5px;font-weight:900;color:${owned ? '#2e8b57' : '#d85c00'};">${owned ? '✓ 已拥有' : `⭐ ${cost} 兑换`}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+window.redeemItem = function(id) {
+  const it = ITEMS[id]; if (!it) return;
+  if (state.ownedItems.includes(id)) { showToast('这件配件已经拥有啦~'); return; }
+  const cost = RARITY_CFG[it.rarity].shopCost;
+  if (state.stars < cost) { Sound.invalid(); showToast(`焦糖星星不足！需要 ${cost} ⭐`); return; }
+  Sound.gacha(it.rarity);
+  state.stars -= cost;
+  state.ownedItems.push(id);
+  AssetManager.promote(id);
+  saveState(); renderAll();
+  if (isSetComplete(it.set)) showToast(`🎉 集齐「${SETS[it.set].name}」！快去衣橱穿戴吧`);
+  else showToast(`成功兑换「${it.name}」🎉`);
+};
+
+/* Album */
+function renderAlbum() {
+  const body = document.getElementById('album-body');
+  if (albumTab === 'sets') {
+    body.innerHTML = Object.values(SETS).map(s => {
+      const cnt = getSetOwnedCount(s.id), done = cnt === 3;
+      const setImg = AssetManager.get(`set_${s.id}`);
+      const preview = setImg ? `<img src="${setImg}" alt="${s.name}" />` : purinBaseFallbackSVG();
+      return `<div class="album-card">
+        <div class="album-top">
+          <div class="album-preview">${preview}</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:5px;font-weight:900;font-size:13px;">
+                <span class="r-pill r-${s.rarity}">${s.rarity}</span><span>${s.name}</span>
+              </div>
+              ${done ? '<span class="wax-seal">✓ 已集齐</span>' : `<span style="font-size:11px;font-weight:900;color:var(--ink-soft);">${cnt}/3</span>`}
+            </div>
+            <div style="font-size:10.5px;color:var(--ink-soft);font-weight:700;margin-top:4px;">⚡ ${s.skillDesc}</div>
+            ${done ? `<div style="display:flex;gap:6px;margin-top:6px;">
+              <button class="btn-cream" style="flex:1;padding:4px;font-size:11px;" onclick="wearFullSet('${s.id}')">👗 穿整套</button>
+              <button class="btn-gold" style="flex:1;padding:4px;font-size:11px;" onclick="chooseSetSkill('${s.id}')">⚡ 启用技能</button>
+            </div>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } else if (albumTab === 'rooms') {
+    body.innerHTML = `<div class="card-list">
+      ${ROOMS.map(r => {
+        const unlocked = isRoomUnlocked(r.id), active = state.activeRoom === r.id;
+        return `<div class="row-card ${active ? 'active-card' : ''} ${unlocked ? '' : 'locked'}">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <span style="font-size:24px;">${r.icon}</span>
+            <div>
+              <div style="font-weight:900;font-size:13px;">${r.name}</div>
+              <div style="font-size:10.5px;color:var(--ink-soft);font-weight:700;">${r.unlockLevel === 0 ? '初始解锁' : `通关第 ${r.unlockLevel} 关解锁`}</div>
+            </div>
+          </div>
+          <button class="${active ? 'btn-pink' : 'btn-gold'}" ${unlocked ? '' : 'disabled'} onclick="chooseRoom('${r.id}')">${active ? '使用中' : (unlocked ? '切换' : '🔒')}</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else {
+    body.innerHTML = `<div class="card-list">
+      ${LEVELS.map(lv => {
+        const unlocked = lv.id <= state.maxUnlockedLevel, stars = state.levelStars[lv.id] || 0;
+        return `<div class="row-card ${unlocked ? '' : 'locked'}">
+          <div>
+            <div style="font-weight:900;font-size:12.5px;">第 ${lv.id} 关：${lv.name} <span style="margin-left:3px;">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</span></div>
+            <div style="font-size:10.5px;color:var(--ink-soft);font-weight:700;">步数 ${lv.moves} · 奖励 ${lv.coins} 🪙</div>
+          </div>
+          <button class="btn-gold" ${unlocked ? '' : 'disabled'} onclick="jumpToStage(${lv.id})">${unlocked ? '去玩' : '🔒'}</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+}
+
+window.openLevelDrawer = function() {
+  Sound.tap();
+  showModal(`
+    <div style="font-size:16px;font-weight:900;margin-bottom:8px;">🗺️ 关卡选择 (共15关)</div>
+    <div style="max-height:56dvh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;text-align:left;">
+      ${LEVELS.map(lv => {
+        const unlocked = lv.id <= state.maxUnlockedLevel, stars = state.levelStars[lv.id] || 0, cur = lv.id === state.currentLevel;
+        return `<div class="row-card ${cur ? 'active-card' : ''} ${unlocked ? '' : 'locked'}" style="padding:7px 10px;">
+          <div>
+            <div style="font-weight:900;font-size:12px;">第${lv.id}关：${lv.name} ${'⭐'.repeat(stars)}</div>
+            <div style="font-size:10px;color:var(--ink-soft);font-weight:700;">${lv.moves}步 · 奖励${lv.coins}🪙</div>
+          </div>
+          <button class="btn-gold" style="padding:5px 10px;font-size:11px;" ${unlocked ? '' : 'disabled'} onclick="closeModal();jumpToStage(${lv.id});">${unlocked ? '开始' : '🔒'}</button>
+        </div>`;
+      }).join('')}
+    </div>
+    <button class="btn-cream" style="width:100%;margin-top:10px;" onclick="closeModal()">关闭</button>
+  `);
+};
+
+window.jumpToStage = function(lvId) {
+  state.currentLevel = lvId; saveState(); switchTab('play'); initLevelBoard(lvId, true);
+};
+
+window.toggleMute = function() {
+  state.muted = !state.muted; Sound.setMuted(state.muted); saveState(); updateHUD();
+  showToast(state.muted ? '已静音 🔇' : '音效已开启 🔊');
+};
+
+/* ============================================================================
+   9. 🎨 ASSET INSPECTOR MODAL (47 ASSETS, 6 FOLDERS)
+   ============================================================================ */
+window.openAssetInspector = function() {
+  Sound.tap();
+  AssetManager.setModalOpen(true);
+  renderAssetInspectorBody();
+  document.getElementById('modal-backdrop').classList.add('show');
+};
+
+function renderAssetInspectorBody() {
+  const totalLoaded = AssetManager.countLoaded();
+  const groups = [
+    { id: 'chars', label: '🐾 角色基础 (assets/chars/ · 2)' },
+    { id: 'sets',  label: '✨ 精绘套装 (assets/sets/ · 8)' },
+    { id: 'tiles', label: '🍮 三消棋子 (assets/tiles/ · 6)' },
+    { id: 'rooms', label: '🖼️ 主题房间 (assets/rooms/ · 6)' },
+    { id: 'parts', label: '🎀 展示配件 (assets/parts/ · 24)' },
+    { id: 'ui',    label: '🎰 界面贴图 (assets/ui/ · 1)' }
+  ];
+  const statusBadge = key => {
+    const st = AssetManager.getStatus(key), fmt = AssetManager.getFormat(key);
+    if (st === 'loaded') return `<span style="color:#2e8b57;">✓ ${fmt}</span>`;
+    if (st === 'loading') return `<span style="color:#d85c00;">⏳ 加载中</span>`;
+    if (st === 'idle') return `<span style="color:#8a5e3b;">💤 待预载</span>`;
+    return `<span style="color:#b8860b;">🎨 矢量兜底</span>`;
+  };
+  const groupsHtml = groups.map(g => {
+    const list = ASSET_MANIFEST.filter(e => e.group === g.id);
+    const ok = list.filter(e => AssetManager.getStatus(e.key) === 'loaded').length;
+    return `<details class="asset-group-box" ${g.id === 'parts' ? '' : 'open'}>
+      <summary><span>${g.label}</span><span>${ok}/${list.length}</span></summary>
+      ${list.map(e => `<div class="asset-row"><span>${e.label} <small style="color:var(--ink-soft);">(${e.key})</small></span><span>${statusBadge(e.key)}</span></div>`).join('')}
+    </details>`;
+  }).join('');
+
+  document.getElementById('modal-box').innerHTML = `
+    <div style="font-size:16px;font-weight:900;margin-bottom:4px;">🎨 素材检测面板 (${totalLoaded}/47)</div>
+    <div style="font-size:11px;color:var(--ink-soft);font-weight:800;margin-bottom:8px;">支持 WebP → PNG → JPG → JPEG 自动探测（无跨域报错）</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+      <button class="btn-gold" style="padding:7px 4px;font-size:11.5px;" onclick="document.getElementById('local-folder-input').click()">📂 选文件夹 (电脑)</button>
+      <button class="btn-pink" style="padding:7px 4px;font-size:11.5px;" onclick="document.getElementById('local-files-input').click()">🖼️ 选多张图 (iOS)</button>
+    </div>
+    <button class="btn-cream" style="width:100%;padding:6px;font-size:11.5px;margin-bottom:8px;" onclick="AssetManager.preloadAll();renderAssetInspectorBody();">⚡ 立即预载全部 47 张素材</button>
+    <div style="max-height:42dvh;overflow-y:auto;">${groupsHtml}</div>
+    <div style="border-top:2px dashed var(--warm-border);margin-top:10px;padding-top:8px;display:flex;gap:8px;">
+      <button class="btn-cream" style="flex:1;" onclick="closeModal()">关闭</button>
+      <button class="btn-pink" style="flex:1;" onclick="confirmResetSave()">🗑️ 重置存档</button>
+    </div>
+  `;
+}
+
+window.confirmResetSave = function() {
+  showModal(`
+    <div style="font-size:17px;font-weight:900;margin-bottom:6px;">确定要重置全部存档吗？</div>
+    <p style="font-size:12px;color:var(--ink-soft);margin-bottom:14px;">重置后布丁币、抽到的配件、关卡进度都会恢复初始状态。</p>
+    <div style="display:flex;gap:8px;justify-content:center;">
+      <button class="btn-cream" onclick="openAssetInspector()">取消</button>
+      <button class="btn-pink" onclick="doResetSave()">确认重置</button>
+    </div>
+  `);
+};
+
+window.doResetSave = function() {
+  safeStorage.remove(SAVE_KEY);
+  state = defaultState();
+  Sound.setMuted(false);
+  saveState();
+  closeModal();
+  renderAll();
+  initLevelBoard(state.currentLevel, false);
+  showToast('存档已重置 ✨');
+};
+
+function renderAll() {
+  updateHUD();
+  renderPlayRoom();
+  renderWardrobe();
+  renderGacha();
+  renderShop();
+  renderAlbum();
+}
+
+/* ============================================================================
+   10. EVENT BINDINGS & SYNCHRONOUS BOOTSTRAP
+   ============================================================================ */
+function bindEvents() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.getElementById('play-purin').addEventListener('click', () => {
+    Sound.tap();
+    cheerCharacters(SPEECH_LINES[Math.floor(Math.random() * SPEECH_LINES.length)]);
+    spawnTapPop('play-room-stage');
+  });
+  document.getElementById('play-muffin').addEventListener('click', () => {
+    Sound.tap();
+    cheerCharacters('马芬：加油加油，今天一定能三星通关！🐹');
+  });
+  document.getElementById('wardrobe-purin').addEventListener('click', () => {
+    Sound.tap();
+    cheerCharacters();
+    spawnTapPop('wardrobe-room-stage');
+  });
+  document.getElementById('btn-mute').addEventListener('click', toggleMute);
+  document.getElementById('btn-settings').addEventListener('click', openAssetInspector);
+  document.getElementById('modal-backdrop').addEventListener('click', e => {
+    if (e.target.id === 'modal-backdrop') closeModal();
+  });
+
+  const onLocalFiles = e => {
+    if (!e.target.files || !e.target.files.length) return;
+    const n = AssetManager.loadLocalFiles(e.target.files);
+    showToast(`已载入 ${n} 张本地预览图 ✨`);
+    if (document.getElementById('modal-backdrop').classList.contains('show')) renderAssetInspectorBody();
+    e.target.value = '';
+  };
+  document.getElementById('local-folder-input').addEventListener('change', onLocalFiles);
+  document.getElementById('local-files-input').addEventListener('change', onLocalFiles);
+
+  document.querySelectorAll('#wardrobe-tabs .sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Sound.tap(); wardrobeSub = btn.dataset.wtab;
+      document.querySelectorAll('#wardrobe-tabs .sub-tab').forEach(b => b.classList.toggle('active', b === btn));
+      renderWardrobe();
+    });
+  });
+  document.querySelectorAll('#shop-filter-tabs .sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Sound.tap(); shopFilter = btn.dataset.sf;
+      document.querySelectorAll('#shop-filter-tabs .sub-tab').forEach(b => b.classList.toggle('active', b === btn));
+      renderShop();
+    });
+  });
+  document.querySelectorAll('#album-tabs .sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      Sound.tap(); albumTab = btn.dataset.atab;
+      document.querySelectorAll('#album-tabs .sub-tab').forEach(b => b.classList.toggle('active', b === btn));
+      renderAlbum();
+    });
+  });
+
+  document.getElementById('btn-gacha-1').addEventListener('click', () => doGacha(1));
+  document.getElementById('btn-gacha-10').addEventListener('click', () => doGacha(10));
+  document.getElementById('btn-prev-stage').addEventListener('click', () => {
+    if (state.currentLevel > 1) { Sound.tap(); state.currentLevel--; saveState(); initLevelBoard(state.currentLevel, false); }
+  });
+  document.getElementById('btn-next-stage').addEventListener('click', () => {
+    if (state.currentLevel < state.maxUnlockedLevel) { Sound.tap(); state.currentLevel++; saveState(); initLevelBoard(state.currentLevel, false); }
+  });
+
+  /* Touch swipe & tap-to-swap on Match-3 board */
+  let pStart = null;
+  const gridEl = document.getElementById('m3-grid');
+  gridEl.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
+  gridEl.addEventListener('pointerdown', e => {
+    if (!board || board.busy) return;
+    const el = e.target.closest('.m3-cell'); if (!el) return;
+    pStart = { r: +el.dataset.r, c: +el.dataset.c, x: e.clientX, y: e.clientY, swiped: false };
+  });
+  gridEl.addEventListener('pointermove', e => {
+    if (!pStart || pStart.swiped || !board || board.busy) return;
+    const dx = e.clientX - pStart.x, dy = e.clientY - pStart.y;
+    if (Math.abs(dx) > 20 || Math.abs(dy) > 20) {
+      pStart.swiped = true;
+      let nr = pStart.r, nc = pStart.c;
+      if (Math.abs(dx) > Math.abs(dy)) nc += dx > 0 ? 1 : -1; else nr += dy > 0 ? 1 : -1;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+        board.selected = null; attemptSwap(pStart.r, pStart.c, nr, nc);
+      }
+    }
+  });
+  gridEl.addEventListener('pointerup', () => {
+    if (!pStart || !board || board.busy) { pStart = null; return; }
+    if (!pStart.swiped) {
+      Sound.tap(); clearHint();
+      const { r, c } = pStart;
+      if (!board.selected) { board.selected = { r, c }; renderGrid(); }
+      else if (board.selected.r === r && board.selected.c === c) { board.selected = null; renderGrid(); }
+      else if (Math.abs(board.selected.r - r) + Math.abs(board.selected.c - c) === 1) {
+        const sr = board.selected.r, sc = board.selected.c; board.selected = null; attemptSwap(sr, sc, r, c);
+      } else { board.selected = { r, c }; renderGrid(); }
+    }
+    pStart = null;
+  });
+}
+
+function bootstrap() {
+  try {
+    bindEvents();
+    renderAll();
+    initLevelBoard(state.currentLevel, false);
+    AssetManager.startFirstScreen();
+  } catch (err) {
+    const banner = document.getElementById('boot-error-banner');
+    if (banner) {
+      banner.style.display = 'block';
+      banner.textContent = '启动异常：' + (err && err.message ? err.message : String(err));
+    }
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrap);
+} else {
+  bootstrap();
+}
+</script>
+</body>
+</html>
